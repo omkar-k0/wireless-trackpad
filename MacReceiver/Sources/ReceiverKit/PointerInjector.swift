@@ -78,6 +78,10 @@ public enum PlannedEvent: Equatable, Sendable {
 /// The pure part of injection: curve, clamping and event choice.
 public struct PointerPlanner: Sendable {
     public var held: Set<MouseButton> = []
+    /// Wheel events take whole pixels and a slow two-finger drag moves about
+    /// one point per sample, so the fraction is carried to the next sample
+    /// instead of being rounded away.
+    private var scrollRemainder = (vertical: 0.0, horizontal: 0.0)
 
     public init() {}
 
@@ -124,9 +128,12 @@ public struct PointerPlanner: Sendable {
             let (_, up, cg) = Self.types(b)
             return [.mouse(up, at: cursor, button: cg, clickState: 1, delta: .zero)]
         case .scroll(let dx, let dy):
-            let w = curve.wheel(fingerDx: dx, fingerDy: dy, natural: naturalScrolling)
-            if w.vertical == 0 && w.horizontal == 0 { return [] }
-            return [.scroll(vertical: w.vertical, horizontal: w.horizontal)]
+            let w = curve.wheelPixels(fingerDx: dx, fingerDy: dy, natural: naturalScrolling)
+            let v = w.vertical + scrollRemainder.vertical, h = w.horizontal + scrollRemainder.horizontal
+            let (vi, hi) = (v.rounded(.towardZero), h.rounded(.towardZero))
+            scrollRemainder = (v - vi, h - hi)
+            if vi == 0 && hi == 0 { return [] }
+            return [.scroll(vertical: Int32(vi), horizontal: Int32(hi))]
         }
     }
 

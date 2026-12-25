@@ -48,6 +48,7 @@ final class AppModel: ObservableObject {
     // MARK: Lifecycle
 
     func start(store: ReceiverStore, config overrides: (inout ServerConfig) -> Void = { _ in }) {
+        log("EVENT accessibility trusted=\(accessibilityTrusted)")
         let injector: PointerInjector
         if options.dryRun {
             injector = RecordingInjector(printLines: true)
@@ -87,7 +88,9 @@ final class AppModel: ObservableObject {
 
     private func everySecond() {
         now = Date()
-        accessibilityTrusted = AXIsProcessTrusted()
+        let trusted = AXIsProcessTrusted()
+        if trusted != accessibilityTrusted { log("EVENT accessibility trusted=\(trusted)") }
+        accessibilityTrusted = trusted
         if invite != nil && inviteRemaining <= 0 { invite = nil; inviteCreated = nil }
     }
 

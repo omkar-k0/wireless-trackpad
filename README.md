@@ -48,7 +48,10 @@ reviewed before anyone else relies on it.
 
 - Mac: `MacReceiver/scripts/make-app.sh` builds `MacReceiver/build/Wireless Trackpad.app`.
   Open it, then use Grant Access… in its menu to allow it under Privacy &
-  Security, Accessibility. `--show-pairing` opens the same content in a
+  Security, Accessibility. Each rebuild gets a new ad-hoc signature, so
+  macOS stops honouring the grant: remove the old entry with the minus button
+  and grant again. Pointer moves may still work without the grant; clicks and
+  scrolls do not. `--show-pairing` opens the same content in a
   window with a fresh pairing code at launch. If the macOS firewall is on, allow the app to
   accept incoming connections, or the phone's packets never arrive.
 - iPhone: open `iPhoneApp/Trackpad.xcodeproj`, choose your team under Signing,

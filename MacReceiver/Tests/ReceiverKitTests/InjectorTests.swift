@@ -87,8 +87,19 @@ final class InjectorTests: XCTestCase {
                        [.scroll(vertical: 20, horizontal: 0)])
         XCTAssertEqual(p.plan(.scroll(dx: 3, dy: 10), cursor: .zero, displays: [main], curve: curve, naturalScrolling: false),
                        [.scroll(vertical: -20, horizontal: -6)])
-        XCTAssertEqual(p.plan(.scroll(dx: 0.1, dy: 0.1), cursor: .zero, displays: [main], curve: curve, naturalScrolling: true), [],
-                       "sub-pixel scrolls post nothing")
+    }
+
+    func testSlowScrollsAddUpInsteadOfRoundingToNothing() throws {
+        var p = PointerPlanner()
+        let curve = PointerCurve(scrollSpeed: 1)
+        let scrolls = (0..<12).flatMap { _ in
+            p.plan(.scroll(dx: 0, dy: -0.25), cursor: .zero, displays: [main], curve: curve, naturalScrolling: true)
+        }
+        let total = scrolls.reduce(Int32(0)) { sum, e in
+            if case .scroll(let v, _) = e { return sum + v } else { return sum }
+        }
+        XCTAssertEqual(total, -3, "twelve 0.25 pt finger moves scroll 3 pixels")
+        XCTAssertEqual(scrolls.count, 3, "sub-pixel steps wait for a whole pixel")
 
         let e = try XCTUnwrap(PlannedEvent.scroll(vertical: 20, horizontal: -6).makeEvent())
         XCTAssertEqual(e.type, .scrollWheel)

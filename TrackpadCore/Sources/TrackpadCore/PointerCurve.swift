@@ -30,8 +30,14 @@ public struct PointerCurve: Codable, Equatable, Sendable {
     /// natural scrolling the content follows the finger: a finger moving down
     /// gives a positive wheel delta. macOS does not flip posted wheel events.
     public func wheel(fingerDx: Double, fingerDy: Double, natural: Bool) -> (vertical: Int32, horizontal: Int32) {
+        let p = wheelPixels(fingerDx: fingerDx, fingerDy: fingerDy, natural: natural)
+        return (Int32(p.vertical.rounded()), Int32(p.horizontal.rounded()))
+    }
+
+    /// Unrounded form of `wheel`, for callers that carry the fraction over.
+    public func wheelPixels(fingerDx: Double, fingerDy: Double, natural: Bool) -> (vertical: Double, horizontal: Double) {
         let sign: Double = natural ? 1 : -1
-        return (Int32((fingerDy * scrollSpeed * sign).rounded()), Int32((fingerDx * scrollSpeed * sign).rounded()))
+        return (fingerDy * scrollSpeed * sign, fingerDx * scrollSpeed * sign)
     }
 }
 
