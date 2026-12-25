@@ -73,6 +73,9 @@ final class NWDatagramLink: DatagramLink {
         connection = NWConnection(to: nw, using: params)
         self.onReceive = onReceive
         connection.stateUpdateHandler = { [weak self] state in
+            // Stdout lines for `devicectl ... --console`: a link stuck in
+            // .waiting usually means Local Network permission is missing.
+            print("LINK \(endpoint) \(state)")
             guard let self, case .ready = state else { return }
             self.ready = true
             for d in self.pending { self.connection.send(content: Data(d), completion: .idempotent) }

@@ -44,8 +44,28 @@ swipes do not turn into pointer moves.
 The protocol is home-made and has not had an outside security review. Have it
 reviewed before anyone else relies on it.
 
+## Running it
+
+- Mac: `MacReceiver/scripts/make-app.sh` builds `MacReceiver/build/Wireless Trackpad.app`.
+  Open it, then use Grant Access… in its menu to allow it under Privacy &
+  Security, Accessibility. If the macOS firewall is on, allow the app to
+  accept incoming connections, or the phone's packets never arrive.
+- iPhone: open `iPhoneApp/Trackpad.xcodeproj`, choose your team under Signing,
+  and run on the phone. On first install, trust the developer under Settings,
+  General, VPN & Device Management.
+- Both print diagnostic lines to stdout: the receiver with `--log-actions`
+  prints every pointer action; the phone prints `LINK`, `PAIR`, `STATE` and
+  `LATENCY` lines when started with `xcrun devicectl device process launch --console`.
+
 ## Tests
 
 ```sh
 swift test --package-path TrackpadCore
+swift test --package-path MacReceiver
+xcodebuild -project iPhoneApp/Trackpad.xcodeproj -scheme Trackpad \
+  -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:TrackpadTests test
 ```
+
+The UI test `TrackpadUITests` drives the Simulator app against a dry-run
+receiver started with `--dry-run --auto-approve --print-invite --invite-host 127.0.0.1`;
+pass its invite URL as `TEST_RUNNER_TRACKPAD_INVITE`.

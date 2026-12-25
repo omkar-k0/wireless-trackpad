@@ -26,7 +26,9 @@ func monotonicNow() -> TimeInterval {
 final class AppDelegate: UIResponder, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]?) -> Bool {
-        true
+        // Line-buffered so diagnostic lines reach a console pipe as they happen.
+        setvbuf(stdout, nil, _IOLBF, 0)
+        return true
     }
 }
 

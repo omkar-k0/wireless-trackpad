@@ -67,6 +67,7 @@ final class PairingFlow: ObservableObject {
     private func sendRequest(at now: TimeInterval) {
         lastSentAt = now
         link?.send(session.pairRequest(invite: invite, phoneName: phoneName))
+        print("PAIR request sent to \(invite.host):\(invite.port)")
     }
 
     private func receive(_ d: [UInt8]) {
@@ -81,6 +82,7 @@ final class PairingFlow: ObservableObject {
     }
 
     private func finish(_ s: State) {
+        print("PAIR \(s)")
         link?.cancel()
         link = nil
         state = s
