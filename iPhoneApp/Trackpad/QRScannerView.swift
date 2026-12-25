@@ -2,56 +2,53 @@ import AVFoundation
 import SwiftUI
 import UIKit
 
+enum CameraProblem: Equatable {
+    case denied
+    case unavailable
+}
+
 /// Camera QR scanner. `onCode` returns true when the code was accepted; the
-/// scanner then stops, otherwise it keeps looking.
+/// scanner then stops, otherwise it keeps looking. `onProblem` reports a
+/// camera that is off or missing, which the pairing screen explains.
 struct QRScannerView: UIViewControllerRepresentable {
     var onCode: (String) -> Bool
+    var onProblem: (CameraProblem) -> Void = { _ in }
 
     func makeUIViewController(context: Context) -> QRScannerViewController {
         let vc = QRScannerViewController()
         vc.onCode = onCode
+        vc.onProblem = onProblem
         return vc
     }
 
     func updateUIViewController(_ vc: QRScannerViewController, context: Context) {
         vc.onCode = onCode
+        vc.onProblem = onProblem
     }
 }
 
 final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputObjectsDelegate {
     var onCode: ((String) -> Bool)?
+    var onProblem: ((CameraProblem) -> Void)?
 
     private let session = AVCaptureSession()
     private let sessionQueue = DispatchQueue(label: "qr-scanner")
     private var preview: AVCaptureVideoPreviewLayer?
-    private let messageLabel = UILabel()
     private var done = false
 
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = UIColor(white: 0.08, alpha: 1)
-        messageLabel.numberOfLines = 0
-        messageLabel.textAlignment = .center
-        messageLabel.textColor = .secondaryLabel
-        messageLabel.font = .preferredFont(forTextStyle: .footnote)
-        messageLabel.translatesAutoresizingMaskIntoConstraints = false
-        messageLabel.accessibilityIdentifier = "cameraMessage"
-        view.addSubview(messageLabel)
-        NSLayoutConstraint.activate([
-            messageLabel.centerYAnchor.constraint(equalTo: view.centerYAnchor),
-            messageLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: 20),
-            messageLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -20),
-        ])
 
         switch AVCaptureDevice.authorizationStatus(for: .video) {
         case .authorized:
             configure()
         case .notDetermined:
             AVCaptureDevice.requestAccess(for: .video) { granted in
-                DispatchQueue.main.async { granted ? self.configure() : self.showDenied() }
+                DispatchQueue.main.async { granted ? self.configure() : self.onProblem?(.denied) }
             }
         default:
-            showDenied()
+            onProblem?(.denied)
         }
     }
 
@@ -66,15 +63,11 @@ final class QRScannerViewController: UIViewController, AVCaptureMetadataOutputOb
         sessionQueue.async { if s.isRunning { s.stopRunning() } }
     }
 
-    private func showDenied() {
-        messageLabel.text = "Camera access is off. Turn it on in Settings > Trackpad to scan your Mac's pairing code."
-    }
-
     private func configure() {
         guard let device = AVCaptureDevice.default(for: .video),
               let input = try? AVCaptureDeviceInput(device: device),
               session.canAddInput(input) else {
-            messageLabel.text = "No camera available. Start the app with the pairing link instead."
+            onProblem?(.unavailable)
             return
         }
         session.addInput(input)

@@ -78,32 +78,45 @@ final class PairingModel: ObservableObject {
 
 struct PairingView: View {
     @ObservedObject var model: PairingModel
+    @State private var cameraProblem: CameraProblem?
+    @Environment(\.openURL) private var openURL
 
     var body: some View {
-        VStack(spacing: 20) {
-            VStack(spacing: 8) {
+        VStack(spacing: 22) {
+            VStack(spacing: 10) {
+                Image(systemName: "hand.point.up.left.fill")
+                    .font(.system(size: 24, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .frame(width: 52, height: 52)
+                    .background(LinearGradient(colors: [.blue, .blue.opacity(0.65)], startPoint: .top, endPoint: .bottom),
+                                in: RoundedRectangle(cornerRadius: 14, style: .continuous))
                 Text("Pair with your Mac")
                     .font(.title2.weight(.semibold))
-                Text("On your Mac, open the Wireless Trackpad menu. Point the camera at the code under Pair a new phone.")
+                Text("On your Mac, choose Show QR Code… in the Wireless Trackpad menu, then point the camera at the code.")
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             }
-            .padding(.top, 24)
+            .padding(.top, 20)
 
             content
                 .frame(maxWidth: .infinity)
                 .aspectRatio(1, contentMode: .fit)
                 .background(Color(white: 0.08))
-                .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 24, style: .continuous).strokeBorder(Color.white.opacity(0.08)))
 
-            Text("Your phone and Mac need to be on the same Wi-Fi. The link between them is encrypted; nothing leaves your network.")
+            statusLine
+
+            Spacer(minLength: 0)
+
+            Label("Same Wi-Fi as your Mac. The link is encrypted and never leaves your network.", systemImage: "lock.fill")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Spacer(minLength: 0)
+                .padding(.bottom, 12)
         }
         .padding(.horizontal, 28)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -113,7 +126,17 @@ struct PairingView: View {
     @ViewBuilder private var content: some View {
         switch model.phase {
         case .scanning:
-            QRScannerView { model.scanned($0) }
+            ZStack {
+                QRScannerView(onCode: { model.scanned($0) },
+                              onProblem: { p in DispatchQueue.main.async { cameraProblem = p } })
+                Viewfinder()
+                    .stroke(Color.white, style: StrokeStyle(lineWidth: 5, lineCap: .round, lineJoin: .round))
+                    .padding(36)
+                    .shadow(color: .black.opacity(0.4), radius: 4)
+                    .allowsHitTesting(false)
+                    .accessibilityHidden(true)
+                if let cameraProblem { problem(cameraProblem) }
+            }
         case .waiting(let name):
             VStack(spacing: 14) {
                 ProgressView().controlSize(.large)
@@ -128,14 +151,45 @@ struct PairingView: View {
             }
             .padding()
         case .expired:
-            message("The code expired before the Mac allowed this phone. Show a new code on your Mac and scan again.")
+            message("clock.badge.exclamationmark", "The code expired before the Mac allowed this phone. Show a new code on your Mac and scan again.")
         case .failed(let text):
-            message(text)
+            message("exclamationmark.triangle", text)
         }
     }
 
-    private func message(_ text: String) -> some View {
+    @ViewBuilder private var statusLine: some View {
+        if case .scanning = model.phase, cameraProblem == nil {
+            HStack(spacing: 8) {
+                ProgressView().controlSize(.small)
+                Text("Looking for a pairing code…").font(.subheadline).foregroundStyle(.secondary)
+            }
+            .accessibilityIdentifier("scanStatus")
+        }
+    }
+
+    private func problem(_ p: CameraProblem) -> some View {
+        VStack(spacing: 12) {
+            Image(systemName: p == .denied ? "camera.badge.ellipsis" : "camera.fill")
+                .font(.system(size: 30)).foregroundStyle(.secondary)
+            Text(p == .denied
+                 ? "Camera access is off. Turn it on to scan your Mac's pairing code."
+                 : "No camera available. Scan the code with the Camera app or open the pairing link instead.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .accessibilityIdentifier("cameraMessage")
+            if p == .denied, let url = URL(string: UIApplication.openSettingsURLString) {
+                Button("Open Settings") { openURL(url) }.buttonStyle(.borderedProminent)
+            }
+        }
+        .padding(28)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(white: 0.08).opacity(0.92))
+    }
+
+    private func message(_ symbol: String, _ text: String) -> some View {
         VStack(spacing: 14) {
+            Image(systemName: symbol).font(.system(size: 34)).foregroundStyle(.orange)
             Text(text)
                 .multilineTextAlignment(.center)
                 .foregroundStyle(.secondary)
@@ -143,5 +197,22 @@ struct PairingView: View {
                 .buttonStyle(.borderedProminent)
         }
         .padding()
+    }
+}
+
+/// Four corner brackets marking where to hold the code.
+struct Viewfinder: Shape {
+    var arm: CGFloat = 0.18
+
+    func path(in rect: CGRect) -> Path {
+        let l = min(rect.width, rect.height) * arm
+        var p = Path()
+        for (corner, dx, dy) in [(CGPoint(x: rect.minX, y: rect.minY), 1.0, 1.0), (CGPoint(x: rect.maxX, y: rect.minY), -1.0, 1.0),
+                                 (CGPoint(x: rect.minX, y: rect.maxY), 1.0, -1.0), (CGPoint(x: rect.maxX, y: rect.maxY), -1.0, -1.0)] {
+            p.move(to: CGPoint(x: corner.x, y: corner.y + dy * l))
+            p.addLine(to: corner)
+            p.addLine(to: CGPoint(x: corner.x + dx * l, y: corner.y))
+        }
+        return p
     }
 }
