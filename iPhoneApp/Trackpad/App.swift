@@ -39,9 +39,20 @@ final class SceneDelegate: UIResponder, UIWindowSceneDelegate {
         guard let windowScene = scene as? UIWindowScene else { return }
         let window = UIWindow(windowScene: windowScene)
         window.overrideUserInterfaceStyle = .dark
-        window.rootViewController = RootViewController(options: LaunchOptions(arguments: ProcessInfo.processInfo.arguments))
+        var options = LaunchOptions(arguments: ProcessInfo.processInfo.arguments)
+        if let url = connectionOptions.urlContexts.first?.url, let invite = PairingInvite.parse(url.absoluteString) {
+            options.invite = invite
+        }
+        window.rootViewController = RootViewController(options: options)
         window.makeKeyAndVisible()
         self.window = window
+    }
+
+    /// The Camera app opens the Mac's pairing code as a wtrackpad:// link.
+    func scene(_ scene: UIScene, openURLContexts URLContexts: Set<UIOpenURLContext>) {
+        guard let url = URLContexts.first?.url, let invite = PairingInvite.parse(url.absoluteString),
+              let root = window?.rootViewController as? RootViewController else { return }
+        root.pair(with: invite)
     }
 }
 
@@ -77,6 +88,12 @@ final class RootViewController: UIViewController {
         } else {
             showPairing(startingWith: nil)
         }
+    }
+
+    /// Pairs again from a scanned code, leaving any open pad first.
+    func pair(with invite: PairingInvite) {
+        (current as? PadViewController)?.leave()
+        showPairing(startingWith: invite)
     }
 
     private var phoneKey: PrivateKey {

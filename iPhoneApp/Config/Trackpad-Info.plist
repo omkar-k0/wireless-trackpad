@@ -6,6 +6,17 @@
 	<array>
 		<string>_wtrackpad._udp</string>
 	</array>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>dev.wirelesstrackpad.pair</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>wtrackpad</string>
+			</array>
+		</dict>
+	</array>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>
