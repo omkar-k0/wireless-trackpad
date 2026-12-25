@@ -1,12 +1,31 @@
 #!/bin/bash
 # Builds the receiver in release mode and wraps it as build/Wireless Trackpad.app.
-# No codesign with an identity: the linker's ad-hoc signature is enough to run
-# locally. Accessibility trust is tied to that signature, so after a rebuild
-# macOS may ask for Accessibility again.
+#
+#   make-app.sh                      ad-hoc signature, enough to run on this Mac
+#   make-app.sh --sign IDENTITY      sign with a certificate from the Keychain,
+#                                    such as "Apple Development"
+#   make-app.sh --install            also replace /Applications/Wireless Trackpad.app
+#
+# Accessibility trust is tied to the signature. An ad-hoc signature changes
+# with every build, so macOS asks for Accessibility again after each rebuild;
+# a certificate's signature stays the same, so the grant survives rebuilds.
 set -euo pipefail
+
+usage() { echo "usage: $0 [--sign IDENTITY] [--install]" >&2; exit 2; }
+
+IDENTITY="-"
+INSTALL=0
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --sign) [ $# -ge 2 ] || usage; IDENTITY="$2"; shift 2 ;;
+        --install) INSTALL=1; shift ;;
+        *) usage ;;
+    esac
+done
 
 cd "$(dirname "$0")/.."
 APP="build/Wireless Trackpad.app"
+INSTALLED="/Applications/Wireless Trackpad.app"
 
 swift build -c release --product TrackpadReceiver
 BIN="$(swift build -c release --show-bin-path)/TrackpadReceiver"
@@ -53,5 +72,17 @@ cat > "$APP/Contents/Info.plist" <<'PLIST'
 PLIST
 
 plutil -lint "$APP/Contents/Info.plist"
-codesign -dv "$APP/Contents/MacOS/TrackpadReceiver" 2>&1 | grep -E "^(Signature|Identifier|CodeDirectory)" || true
+# Signing the whole bundle, not only the linker's signature on the binary, seals
+# Info.plist and gives the signature the bundle identifier instead of the binary's name.
+codesign --force --sign "$IDENTITY" "$APP"
+codesign --verify --strict "$APP"
+codesign -dv "$APP" 2>&1 | grep -E "^(Identifier|TeamIdentifier|Signature)" || true
 echo "Built $PWD/$APP"
+
+if [ "$INSTALL" = 1 ]; then
+    # A running copy would keep the old binary; quit it so the next open starts the new one.
+    pkill -x TrackpadReceiver && sleep 1 || true
+    rm -rf "$INSTALLED"
+    ditto "$APP" "$INSTALLED"
+    echo "Installed $INSTALLED"
+fi
