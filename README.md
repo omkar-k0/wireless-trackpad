@@ -84,10 +84,3 @@ xcodebuild -project iPhoneApp/Trackpad.xcodeproj -scheme Trackpad \
 The UI test `TrackpadUITests` drives the Simulator app against a dry-run
 receiver started with `--dry-run --auto-approve --print-invite --invite-host 127.0.0.1`;
 pass its invite URL as `TEST_RUNNER_TRACKPAD_INVITE`.
-
-## License
-
-Noncommercial. Anyone may use the app for personal use, research, study, hobby
-projects and use by charities, schools and public bodies. Using it for commercial
-advantage or monetary compensation, including earning money from it or charging
-for it, is not allowed. See [LICENSE](LICENSE).
