@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wireless Trackpad: use an iPhone as a trackpad for a Mac</title>
+<meta name="description" content="Wireless Trackpad turns an iPhone into a trackpad for a Mac over home Wi-Fi, with encrypted UDP packets and a menu-bar receiver.">
+<meta name="color-scheme" content="dark">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <img class="hero-icon" src="favicon.svg" alt="" width="72" height="72">
+    <h1>Wireless Trackpad</h1>
+    <p class="lede">Use an iPhone as a trackpad for a Mac over home Wi-Fi. The iPhone app sends small encrypted UDP packets; a Mac menu-bar app turns them into pointer moves, clicks and scrolls.</p>
+    <div class="actions">
+      <a class="button primary" href="download/Wireless-Trackpad.zip" download>Download for Mac</a>
+      <a class="button" href="https://github.com/omkar-k0/wireless-trackpad">View on GitHub</a>
+    </div>
+    <p class="fine">macOS 14 or later, Apple silicon and Intel · {{ZIP_SIZE}} zip · free for noncommercial use</p>
+  </div>
+</header>
+
+<main>
+<section id="screenshots" class="wrap">
+  <h2>Screenshots</h2>
+  <div class="gallery">
+    <figure class="shot mac">
+      <img src="screenshots/mac-pairing-window.png" width="880" height="1448" loading="lazy" alt="Mac pairing window with a large QR code, a countdown bar reading Expires in 1:58, a New Code button and three numbered pairing steps">
+      <figcaption>Mac: pair a new phone</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/iphone-scan.png" width="603" height="1311" loading="lazy" alt="iPhone pairing screen with corner brackets marking where to hold the code; in the Simulator, which has no camera, it says No camera available">
+      <figcaption>iPhone: scan the code</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/iphone-pad.png" width="603" height="1311" loading="lazy" alt="iPhone pad in the default Graphite theme: a dark rounded surface with a grey border, the connection and latency lines at the bottom and the options button at the top right">
+      <figcaption>iPhone: the pad</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/iphone-customise.png" width="603" height="1311" loading="lazy" alt="Customise Pad sheet with a live preview, theme presets Graphite, Midnight, Forest, Sunset and Paper, and colour pickers for surface, border, touch circles and background">
+      <figcaption>iPhone: customise the pad</figcaption>
+    </figure>
+    <figure class="shot">
+      <img src="screenshots/iphone-pad-midnight.png" width="603" height="1311" loading="lazy" alt="iPhone pad in the Midnight theme: a navy surface with a blue border, with the connection and latency lines turned off">
+      <figcaption>iPhone: Midnight theme</figcaption>
+    </figure>
+  </div>
+  <p class="note">The iPhone screenshots come from the iOS Simulator, talking to a receiver on the same Mac, so the round-trip times on the pad are not Wi-Fi numbers.</p>
+</section>
+
+<section id="how-it-works" class="wrap">
+  <h2>How it works</h2>
+  <ol class="steps">
+    <li>
+      <h3>Pair once with a QR code</h3>
+      <p>The Mac shows a QR code holding its name, address, port, public key and a one-time token valid for two minutes. The phone scans it and answers with its own key; you click Allow on the Mac, which then remembers the phone.</p>
+    </li>
+    <li>
+      <h3>Every connection is encrypted</h3>
+      <p>Each connection runs a fresh X25519 handshake, and every packet is sealed with ChaChaPoly. The Mac drops replayed packets and never answers a phone it has not paired with.</p>
+    </li>
+    <li>
+      <h3>Packets that survive loss</h3>
+      <p>Each packet repeats the last three moves, scrolls and clicks, so one lost packet loses nothing. If packets stop, the Mac releases any held button after half a second.</p>
+    </li>
+    <li>
+      <h3>Reconnects on its own</h3>
+      <p>After sleep or a change of network the phone looks for the Mac over Bonjour and at its last address, every second for up to five seconds, then offers Retry.</p>
+    </li>
+  </ol>
+
+  <h3 class="table-title">Gestures</h3>
+  <table>
+    <thead><tr><th scope="col">On the phone</th><th scope="col">On the Mac</th></tr></thead>
+    <tbody>
+      <tr><td>One-finger drag</td><td>Moves the pointer</td></tr>
+      <tr><td>Tap, double tap, triple tap</td><td>Click, double click, triple click</td></tr>
+      <tr><td>Two-finger tap</td><td>Right click</td></tr>
+      <tr><td>Two-finger drag</td><td>Scrolls, following the Mac's natural-scrolling setting</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The protocol is home-made and has not had an outside security review.</p>
+</section>
+
+<section id="latency" class="wrap">
+  <h2>Measured latency</h2>
+  <p>Measured on one home Wi-Fi network with an iPhone 17 and a MacBook Air.</p>
+  <div class="stats">
+    <div class="stat">
+      <p class="stat-label">Touch to cursor, median</p>
+      <p class="stat-value">24 ms</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Touch to cursor, p95</p>
+      <p class="stat-value">60 ms</p>
+      <p class="stat-note">Target was 40 ms</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Ping round trip, median</p>
+      <p class="stat-value">13 ms</p>
+    </div>
+    <div class="stat">
+      <p class="stat-label">Ping round trip, p95</p>
+      <p class="stat-value">86–93 ms</p>
+    </div>
+  </div>
+  <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. The app adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
+</section>
+
+<section id="install" class="wrap">
+  <h2>Install</h2>
+  <div class="columns">
+    <div>
+      <h3>Mac</h3>
+      <ol>
+        <li><a href="download/Wireless-Trackpad.zip" download>Download the zip</a>, open it and drag Wireless Trackpad to Applications.</li>
+        <li>Open it. The app is not notarized, so macOS says it cannot verify it: click Done, then in System Settings, Privacy &amp; Security, click Open Anyway beside Wireless Trackpad and confirm.</li>
+        <li>Choose Grant Access… from the hand icon in the menu bar and turn Wireless Trackpad on under Privacy &amp; Security, Accessibility. Clicks and scrolls need it.</li>
+        <li>If the macOS firewall is on, allow the app to accept incoming connections.</li>
+      </ol>
+      <p class="fine">SHA-256 <code class="hash">{{ZIP_SHA256}}</code></p>
+    </div>
+    <div>
+      <h3>iPhone</h3>
+      <p>The iPhone app is not on the App Store. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later and the same Wi-Fi as the Mac.</p>
+      <h3>Pair</h3>
+      <ol>
+        <li>Open Wireless Trackpad on the Mac; it shows a QR code.</li>
+        <li>Open Trackpad on the iPhone and point it at the code.</li>
+        <li>Click Allow on the Mac. Later launches reconnect without a new scan.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="wrap">
+  <p><a href="https://github.com/omkar-k0/wireless-trackpad">Source on GitHub</a> · <a href="https://github.com/omkar-k0/wireless-trackpad/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>: free for personal use, research, study, hobby projects, charities, schools and public bodies; not for commercial use.</p>
+</footer>
+</body>
+</html>

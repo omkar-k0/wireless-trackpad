@@ -3,6 +3,8 @@
 Use an iPhone as a trackpad for a Mac over home Wi-Fi. The iPhone app sends
 small encrypted UDP packets; a Mac menu-bar app turns them into pointer events.
 
+Project page and Mac download: https://wireless-trackpad.vercel.app
+
 ## Screenshots
 
 | Mac: pair a new phone | iPhone: scan the code | iPhone: the pad |
@@ -20,6 +22,7 @@ The iPhone screenshots come from the iOS Simulator.
 | `TrackpadCore/` | Shared Swift package: protocol, encryption, pairing, gestures, pointer curve, reconnect schedule |
 | `MacReceiver/` | Menu-bar receiver for macOS 14 or later |
 | `iPhoneApp/` | iPhone app for iOS 17 or later |
+| `site/` | The project page, with the Mac app download |
 | `.scratch/wireless-trackpad/issues/` | The MVP's tickets |
 
 ## Gestures (P0)
@@ -84,6 +87,13 @@ Settings, Accounts, and an iPhone with iOS 17 or later on the same Wi-Fi.
 
 ### Mac
 
+The quickest way is the download on the
+[project page](https://wireless-trackpad.vercel.app): unzip it, drag the app to
+Applications and open it. It is not notarized, so macOS refuses it the first
+time; click Done, then Open Anyway under System Settings, Privacy & Security.
+
+To build it yourself:
+
 ```sh
 MacReceiver/scripts/make-app.sh --sign "Apple Development" --install
 open "/Applications/Wireless Trackpad.app"
@@ -144,6 +154,25 @@ Signing, and run on the phone from Xcode.
   prints every pointer action and `EVENT` lines; the phone prints `LINK`,
   `PAIR`, `STATE` and `LATENCY` lines when started with
   `xcrun devicectl device process launch --console`.
+
+## Project page
+
+`site/` holds the page Vercel serves at https://wireless-trackpad.vercel.app.
+Vercel runs `site/build.sh` (see `vercel.json`), which copies the page, the
+screenshots from `docs/screenshots` and the download into `site/dist`, prints
+the download's size and SHA-256 on the page, and fails when the page links to a
+file it does not ship. Each push to `main` redeploys it.
+
+To refresh the download after changing the Mac app:
+
+```sh
+MacReceiver/scripts/make-download.sh
+```
+
+It builds one binary for Apple silicon and Intel, signs it ad hoc and writes
+`site/download/Wireless-Trackpad.zip`; commit the zip with the source it was
+built from. Run `sh site/build.sh` and open `site/dist/index.html` to preview
+the page.
 
 ## Tests
 
