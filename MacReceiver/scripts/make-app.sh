@@ -5,20 +5,23 @@
 #   make-app.sh --sign IDENTITY      sign with a certificate from the Keychain,
 #                                    such as "Apple Development"
 #   make-app.sh --install            also replace /Applications/Wireless Trackpad.app
+#   make-app.sh --universal          build one binary for Apple silicon and Intel
 #
 # Accessibility trust is tied to the signature. An ad-hoc signature changes
 # with every build, so macOS asks for Accessibility again after each rebuild;
 # a certificate's signature stays the same, so the grant survives rebuilds.
 set -euo pipefail
 
-usage() { echo "usage: $0 [--sign IDENTITY] [--install]" >&2; exit 2; }
+usage() { echo "usage: $0 [--sign IDENTITY] [--install] [--universal]" >&2; exit 2; }
 
 IDENTITY="-"
 INSTALL=0
+ARCHS=()
 while [ $# -gt 0 ]; do
     case "$1" in
         --sign) [ $# -ge 2 ] || usage; IDENTITY="$2"; shift 2 ;;
         --install) INSTALL=1; shift ;;
+        --universal) ARCHS=(--arch arm64 --arch x86_64); shift ;;
         *) usage ;;
     esac
 done
@@ -27,8 +30,10 @@ cd "$(dirname "$0")/.."
 APP="build/Wireless Trackpad.app"
 INSTALLED="/Applications/Wireless Trackpad.app"
 
-swift build -c release --product TrackpadReceiver
-BIN="$(swift build -c release --show-bin-path)/TrackpadReceiver"
+# macOS's bash 3.2 treats an empty array as unset under set -u; the ${a[@]+...}
+# form expands to nothing instead of failing.
+swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --product TrackpadReceiver
+BIN="$(swift build -c release ${ARCHS[@]+"${ARCHS[@]}"} --show-bin-path)/TrackpadReceiver"
 
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"

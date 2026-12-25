@@ -5,3 +5,4 @@ DerivedData/
 xcuserdata/
 *.xcresult
 Package.resolved
+site/dist/
