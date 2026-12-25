@@ -85,24 +85,12 @@ struct MenuContentView: View {
             HStack {
                 Text("Pair a new phone").font(.subheadline.weight(.medium))
                 Spacer()
-                Button(model.invite == nil ? "Show QR Code" : "Refresh") { model.showInvite() }
+                Button("Show QR Code…") { PairingWindowController.shared.show(model: model) }
                     .controlSize(.small)
                     .disabled(model.server == nil)
+                    .accessibilityIdentifier("showQR")
             }
-            if let invite = model.invite {
-                HStack(alignment: .center, spacing: 12) {
-                    QRView(text: invite.url).frame(width: 148, height: 148)
-                    VStack(alignment: .leading, spacing: 4) {
-                        Text("Scan with the Wireless Trackpad app on your iPhone.")
-                            .font(.caption).fixedSize(horizontal: false, vertical: true)
-                        Text("\(invite.host):\(String(invite.port))").font(.caption.monospaced()).foregroundStyle(.secondary)
-                        Text("Expires in \(countdown)").font(.caption.monospacedDigit())
-                            .foregroundStyle(model.inviteRemaining < 20 ? .orange : .secondary)
-                    }
-                }
-            } else {
-                Text("Shows a one-time QR code, valid for 2 minutes.").font(.caption).foregroundStyle(.secondary)
-            }
+            Text("Opens a window with a one-time QR code, valid for 2 minutes.").font(.caption).foregroundStyle(.secondary)
         }
     }
 
@@ -164,11 +152,6 @@ struct MenuContentView: View {
     private var connectedLine: String {
         model.connected.isEmpty ? "No phone connected" : "Connected: " + model.connected.map(\.name).joined(separator: ", ")
     }
-
-    private var countdown: String {
-        let s = Int(model.inviteRemaining.rounded(.up))
-        return String(format: "%d:%02d", s / 60, s % 60)
-    }
 }
 
 struct QRView: View {
@@ -180,8 +163,8 @@ struct QRView: View {
                 .interpolation(.none)
                 .resizable()
                 .aspectRatio(1, contentMode: .fit)
-                .padding(6)
-                .background(Color.white, in: RoundedRectangle(cornerRadius: 6))
+                .padding(10)
+                .background(Color.white, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         } else {
             Color.gray.opacity(0.2)
         }

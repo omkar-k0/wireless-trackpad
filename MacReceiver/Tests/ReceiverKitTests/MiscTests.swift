@@ -30,6 +30,8 @@ final class MiscTests: XCTestCase {
         XCTAssertThrowsError(try ReceiverOptions.parse(["--port"]))
         XCTAssertTrue(try ReceiverOptions.parse(["--log-actions"]).logActions)
         XCTAssertTrue(try ReceiverOptions.parse(["--show-pairing"]).showPairing)
+        XCTAssertEqual(try ReceiverOptions.parse(["--name", "Studio Mac"]).name, "Studio Mac")
+        XCTAssertEqual(try ReceiverOptions.parse(["--snapshot-window", "/tmp/w.png"]).snapshotWindow, "/tmp/w.png")
     }
 
     func testLoggingInjectorLogsThenForwards() {

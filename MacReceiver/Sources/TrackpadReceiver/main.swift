@@ -14,7 +14,7 @@ do {
 }
 
 MainActor.assumeIsolated {
-    if let path = options.snapshot {
+    if let path = options.snapshot ?? options.snapshotWindow {
         _ = NSApplication.shared
         NSApp.setActivationPolicy(.prohibited)
         do { try Snapshot.render(to: path, options: options); exit(0) } catch {

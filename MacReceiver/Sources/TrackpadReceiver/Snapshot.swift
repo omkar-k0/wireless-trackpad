@@ -18,7 +18,7 @@ enum Snapshot {
         var opts = options
         opts.printInvite = false
         let defaults = UserDefaults(suiteName: "wtrackpad-snapshot-\(UUID().uuidString)")!
-        let model = AppModel(options: opts, settings: ReceiverSettings(defaults: defaults))
+        let model = AppModel(options: opts, settings: ReceiverSettings(defaults: defaults), serviceName: "MacBook Air")
         model.start(store: store) { $0.port = 0; $0.loopbackOnly = true; $0.serviceName = nil }
         guard let port = model.server?.waitUntilListening(timeout: 5) else { throw ReceiverOptions.ParseError(description: "server did not start") }
         model.status = .listening(port)
@@ -37,10 +37,16 @@ enum Snapshot {
         model.connected = [alice]
         model.now = Date().addingTimeInterval(18)
 
-        let view = MenuContentView(model: model)
-            .background(Color(nsColor: .windowBackgroundColor))
-            .environment(\.colorScheme, .light)
-        let png = try renderWithHostingView(view)
+        let png: Data
+        if options.snapshotWindow != nil {
+            model.requests = []
+            model.now = Date().addingTimeInterval(41)
+            png = try renderWithHostingView(PairingWindowView(model: model).environment(\.colorScheme, .light))
+        } else {
+            png = try renderWithHostingView(MenuContentView(model: model)
+                .background(Color(nsColor: .windowBackgroundColor))
+                .environment(\.colorScheme, .light))
+        }
         try png.write(to: URL(fileURLWithPath: path))
         model.stop()
         print("SNAPSHOT \(path)")

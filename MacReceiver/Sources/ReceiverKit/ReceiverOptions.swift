@@ -8,6 +8,10 @@ public struct ReceiverOptions: Equatable, Sendable {
     public var printInvite = false
     public var inviteHost: String?
     public var snapshot: String?
+    /// Name shown in the pairing code and advertised on the network instead of the computer's name.
+    public var name: String?
+    /// Like `snapshot`, but renders the pairing window instead of the menu.
+    public var snapshotWindow: String?
     /// No menu bar UI; log events to stdout and run until killed.
     public var headless = false
     /// Folder for the key and paired phones instead of Application Support.
@@ -26,7 +30,7 @@ public struct ReceiverOptions: Equatable, Sendable {
 
     public static let usage = """
     usage: TrackpadReceiver [--port N] [--dry-run] [--auto-approve] [--print-invite]
-                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR] [--log-actions] [--show-pairing]
+                            [--invite-host H] [--name NAME] [--snapshot PNG] [--snapshot-window PNG] [--headless] [--data-dir DIR] [--log-actions] [--show-pairing]
     """
 
     public static func parse(_ args: [String]) throws -> ReceiverOptions {
@@ -46,7 +50,9 @@ public struct ReceiverOptions: Equatable, Sendable {
             case "--auto-approve": o.autoApprove = true
             case "--print-invite": o.printInvite = true
             case "--invite-host": o.inviteHost = try value(a)
+            case "--name": o.name = try value(a)
             case "--snapshot": o.snapshot = try value(a)
+            case "--snapshot-window": o.snapshotWindow = try value(a)
             case "--headless": o.headless = true
             case "--data-dir": o.dataDir = try value(a)
             case "--log-actions": o.logActions = true

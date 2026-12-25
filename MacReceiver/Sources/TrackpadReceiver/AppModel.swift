@@ -16,6 +16,11 @@ final class AppModel: ObservableObject {
     @Published var requests: [PairingRequest<PeerAddress>] = []
     @Published var invite: PairingInvite?
     @Published var inviteCreated: Date?
+    /// True after the shown code timed out; cleared by the next code. The
+    /// pairing window shows an expired state instead of an empty box.
+    @Published var inviteExpired = false
+    /// Name of the phone that paired since the last code was shown.
+    @Published var justPaired: String?
     @Published var now = Date()
     @Published var accessibilityTrusted = AXIsProcessTrusted()
     @Published var curve: PointerCurve {
@@ -24,7 +29,7 @@ final class AppModel: ObservableObject {
 
     let options: ReceiverOptions
     let settings: ReceiverSettings
-    let serviceName = NetworkInfo.computerName
+    let serviceName: String
     private(set) var server: ReceiverServer?
     private var bridge: ServerBridge?
     private var timer: Timer?
@@ -32,15 +37,15 @@ final class AppModel: ObservableObject {
     private var settingsPort: UInt16 = 0
     private var advertisedName: String?
 
-    init(options: ReceiverOptions, settings: ReceiverSettings = ReceiverSettings()) {
+    init(options: ReceiverOptions, settings: ReceiverSettings = ReceiverSettings(), serviceName: String? = nil) {
         self.options = options
+        self.serviceName = serviceName ?? options.name ?? NetworkInfo.computerName
         self.settings = settings
         self.curve = settings.curve
     }
 
-    var inviteRemaining: TimeInterval {
-        guard let c = inviteCreated else { return 0 }
-        return max(0, PairingInvite.tokenLifetime - now.timeIntervalSince(c))
+    var countdown: InviteCountdown {
+        InviteCountdown(created: inviteCreated, now: now, lifetime: PairingInvite.tokenLifetime)
     }
 
     var inviteHost: String { options.inviteHost ?? NetworkInfo.primaryIPv4() ?? "127.0.0.1" }
@@ -91,7 +96,7 @@ final class AppModel: ObservableObject {
         let trusted = AXIsProcessTrusted()
         if trusted != accessibilityTrusted { log("EVENT accessibility trusted=\(trusted)") }
         accessibilityTrusted = trusted
-        if invite != nil && inviteRemaining <= 0 { invite = nil; inviteCreated = nil }
+        if invite != nil && countdown.isExpired { invite = nil; inviteCreated = nil; inviteExpired = true }
     }
 
     /// Picks up `defaults write` changes: the curve is read per event anyway;
@@ -111,6 +116,8 @@ final class AppModel: ObservableObject {
         guard let server else { return }
         invite = server.makeInvite(host: inviteHost, name: serviceName)
         inviteCreated = Date()
+        inviteExpired = false
+        justPaired = nil
         now = Date()
     }
 
@@ -160,6 +167,7 @@ final class AppModel: ObservableObject {
             }
         case .paired(let p):
             log("EVENT paired name=\"\(p.name)\"")
+            justPaired = p.name
         case .denied(let p):
             log("EVENT denied name=\"\(p.name)\"")
         case .revoked(let p):
