@@ -1,4 +1,5 @@
 import AppKit
+import ReceiverKit
 import SwiftUI
 
 /// Set by main.swift before `ReceiverApp.main()`; SwiftUI's App cannot take arguments.
@@ -25,7 +26,18 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard options.showPairing else { return }
+        let isBundle = Bundle.main.bundleURL.pathExtension == "app"
+        guard PairingWindowPolicy.opensAtLaunch(options, launchedAsAppBundle: isBundle) else { return }
+        showPairingWindow()
+    }
+
+    /// Opening the app from Finder while it already runs arrives here, not as a launch.
+    func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
+        if PairingWindowPolicy.opensOnReopen(options) { showPairingWindow() }
+        return false
+    }
+
+    private func showPairingWindow() {
         MainActor.assumeIsolated {
             guard let model = launchModel else { return }
             PairingWindowController.shared.show(model: model)

@@ -22,6 +22,7 @@ final class PairingWindowController {
         }
         window?.makeKeyAndOrderFront(nil)
         NSApp.activate(ignoringOtherApps: true)
+        print("EVENT pairing-window opened")
     }
 }
 
