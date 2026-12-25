@@ -44,6 +44,17 @@ swipes do not turn into pointer moves.
 The protocol is home-made and has not had an outside security review. Have it
 reviewed before anyone else relies on it.
 
+## Measured so far
+
+On one home Wi-Fi network with an iPhone 17 and a MacBook Air:
+
+- The phone's ping round trip: p50 about 13 ms, p95 86-93 ms.
+- A separate latency spike measured touch to cursor at p50 24 ms and p95
+  60 ms. The p95 misses the 40 ms target because of Wi-Fi stalls of up to
+  about 100 ms; the Mac's own handling stays under 1 ms.
+- The app adds no smoothing. Each packet repeats the last three samples, so
+  after a stall the pointer catches up instead of losing the movement.
+
 ## Running it
 
 - Mac: `MacReceiver/scripts/make-app.sh` builds `MacReceiver/build/Wireless Trackpad.app`.
