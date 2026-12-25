@@ -80,8 +80,9 @@ codesign -dv "$APP" 2>&1 | grep -E "^(Identifier|TeamIdentifier|Signature)" || t
 echo "Built $PWD/$APP"
 
 if [ "$INSTALL" = 1 ]; then
-    # A running copy would keep the old binary; quit it so the next open starts the new one.
-    pkill -x TrackpadReceiver && sleep 1 || true
+    # A running copy would keep the old binary; quit it so the next open starts
+    # the new one. Matching its path spares receivers run from a build folder.
+    pkill -f "^$INSTALLED/Contents/MacOS/TrackpadReceiver" && sleep 1 || true
     rm -rf "$INSTALLED"
     ditto "$APP" "$INSTALLED"
     echo "Installed $INSTALLED"

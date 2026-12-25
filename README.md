@@ -156,8 +156,9 @@ MacReceiver/scripts/test-make-app.sh
 ```
 
 `test-make-app.sh` packages the receiver with an ad-hoc signature, checks the
-bundle and its signature, and opens it to see the pairing window appear, so
-it needs a logged-in desktop session.
+bundle and its signature, and runs the executable inside the bundle to see the
+pairing window appear, so it needs a logged-in desktop session. It does not
+cover opening the app again while it runs.
 
 The UI tests in `TrackpadUITests` drive the Simulator app against a dry-run
 receiver started with `--dry-run --auto-approve --print-invite --invite-host 127.0.0.1`;

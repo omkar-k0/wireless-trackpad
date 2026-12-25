@@ -1,7 +1,9 @@
 #!/bin/bash
 # Packages the receiver with make-app.sh (ad-hoc signature, nothing installed),
-# checks the bundle, then opens it the way Finder does and waits for the
-# pairing window. Needs a logged-in desktop session; it posts no pointer events.
+# checks the bundle, then runs the executable inside it and waits for the
+# pairing window. It does not go through LaunchServices, so opening the app
+# again while it runs is not covered. Needs a logged-in desktop session; it
+# posts no pointer events.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -29,7 +31,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-# Launched from inside the bundle, as LaunchServices does, with no flags: a
+# Run from inside the bundle, so it sees itself as the app bundle, with no flags: a
 # separate data folder, a free port and its own name keep it apart from a
 # receiver already running; dry run posts no events.
 "$APP/Contents/MacOS/TrackpadReceiver" --data-dir "$WORK/data" --port 0 --name "Package Test" --dry-run >"$LOG" 2>&1 &
