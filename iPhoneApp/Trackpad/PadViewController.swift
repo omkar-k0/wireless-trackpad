@@ -1,20 +1,21 @@
 import Combine
 import Network
+import SwiftUI
 import TrackpadCore
 import UIKit
 
-/// Full-screen pad: black, dimmed, awake, edge gestures deferred. Owns the
-/// connection's 100 ms tick while shown.
+/// Full-screen pad: themed surface, dimmed, awake, edge gestures deferred.
+/// Owns the connection's 100 ms tick while shown.
 final class PadViewController: UIViewController {
-    static let edgeMargin: CGFloat = 20
+    static let edgeMargin = PadView.edgeMargin
     static let dimBrightness: CGFloat = 0.2
 
     var onForget: (() -> Void)?
 
     private let client: ConnectionClient
     private let changesBrightness: Bool
+    private let themeModel: PadThemeModel
     private let pad = PadView()
-    private let outline = UIView()
     private let statusLabel = UILabel()
     private let latencyLabel = UILabel()
     private var lastLoggedState: ConnectionClient.State?
@@ -28,9 +29,10 @@ final class PadViewController: UIViewController {
     private var cancellables: Set<AnyCancellable> = []
     private var isShown = false
 
-    init(client: ConnectionClient, changesBrightness: Bool) {
+    init(client: ConnectionClient, changesBrightness: Bool, themeModel: PadThemeModel) {
         self.client = client
         self.changesBrightness = changesBrightness
+        self.themeModel = themeModel
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -47,16 +49,9 @@ final class PadViewController: UIViewController {
         pad.onGestures = { [weak self] g in self?.client.send(g) }
 
         // Overlays never take touches, so a finger starting on them still drives the pad.
-        outline.isUserInteractionEnabled = false
-        outline.layer.borderColor = UIColor(white: 1, alpha: 0.12).cgColor
-        outline.layer.borderWidth = 1
-        outline.layer.cornerRadius = 36
-        outline.layer.cornerCurve = .continuous
-
         for label in [statusLabel, latencyLabel] {
             label.isUserInteractionEnabled = false
             label.textAlignment = .center
-            label.textColor = UIColor(white: 1, alpha: 0.4)
             label.font = .monospacedDigitSystemFont(ofSize: 12, weight: .regular)
             label.adjustsFontSizeToFitWidth = true
             label.minimumScaleFactor = 0.7
@@ -71,27 +66,24 @@ final class PadViewController: UIViewController {
         retryButton.addAction(UIAction { [weak self] _ in self?.client.retry() }, for: .primaryActionTriggered)
 
         menuButton.setImage(UIImage(systemName: "ellipsis.circle"), for: .normal)
-        menuButton.tintColor = UIColor(white: 1, alpha: 0.35)
         menuButton.accessibilityLabel = "Options"
         menuButton.showsMenuAsPrimaryAction = true
         menuButton.menu = UIMenu(title: client.mac.name, children: [
+            UIAction(title: "Customise Pad…", image: UIImage(systemName: "paintpalette")) { [weak self] _ in
+                self?.showCustomise()
+            },
             UIAction(title: "Forget this Mac", image: UIImage(systemName: "trash"), attributes: .destructive) { [weak self] _ in
                 self?.onForget?()
             },
         ])
 
-        for v in [outline, statusLabel, latencyLabel, retryButton, menuButton] as [UIView] {
+        for v in [statusLabel, latencyLabel, retryButton, menuButton] as [UIView] {
             v.translatesAutoresizingMaskIntoConstraints = false
             view.addSubview(v)
         }
         let m = Self.edgeMargin
         let safe = view.safeAreaLayoutGuide
         NSLayoutConstraint.activate([
-            outline.topAnchor.constraint(equalTo: view.topAnchor, constant: m),
-            outline.bottomAnchor.constraint(equalTo: view.bottomAnchor, constant: -m),
-            outline.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: m),
-            outline.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -m),
-
             latencyLabel.bottomAnchor.constraint(equalTo: safe.bottomAnchor, constant: -6),
             latencyLabel.leadingAnchor.constraint(equalTo: view.leadingAnchor, constant: m + 16),
             latencyLabel.trailingAnchor.constraint(equalTo: view.trailingAnchor, constant: -(m + 16)),
@@ -107,6 +99,10 @@ final class PadViewController: UIViewController {
             menuButton.widthAnchor.constraint(equalToConstant: 32),
             menuButton.heightAnchor.constraint(equalToConstant: 32),
         ])
+
+        themeModel.$theme
+            .sink { [weak self] theme in self?.apply(theme) }
+            .store(in: &cancellables)
 
         client.$state.combineLatest(client.$latency)
             .receive(on: DispatchQueue.main)
@@ -144,6 +140,34 @@ final class PadViewController: UIViewController {
         pathMonitor = nil
         client.stop()
         exitPad()
+    }
+
+    private func apply(_ theme: PadTheme) {
+        pad.apply(theme)
+        let label = theme.labelColor.uiColor
+        statusLabel.textColor = label.withAlphaComponent(0.5)
+        latencyLabel.textColor = label.withAlphaComponent(0.5)
+        statusLabel.isHidden = !theme.showsInfo
+        latencyLabel.isHidden = !theme.showsInfo
+        menuButton.tintColor = label.withAlphaComponent(0.45)
+        retryButton.configuration?.baseBackgroundColor = label.withAlphaComponent(0.15)
+        retryButton.configuration?.baseForegroundColor = label
+    }
+
+    /// The sheet is hard to read on a dimmed screen, so brightness comes back while it is open.
+    private func showCustomise() {
+        exitPad()
+        let host = UIHostingController(rootView: CustomiseView(model: themeModel, macName: client.mac.name) { [weak self] in
+            self?.dismiss(animated: true) { self?.customiseDidClose() }
+        })
+        host.presentationController?.delegate = self
+        host.overrideUserInterfaceStyle = .dark
+        present(host, animated: true)
+    }
+
+    fileprivate func customiseDidClose() {
+        guard isShown, UIApplication.shared.applicationState == .active else { return }
+        enterPad()
     }
 
     private func render(_ state: ConnectionClient.State, _ latency: LatencyStats?) {
@@ -224,5 +248,11 @@ final class PadViewController: UIViewController {
         enterPad()
         if timer == nil { startTicking() }
         client.reconnect()
+    }
+}
+
+extension PadViewController: UIAdaptivePresentationControllerDelegate {
+    func presentationControllerDidDismiss(_ presentationController: UIPresentationController) {
+        customiseDidClose()
     }
 }
