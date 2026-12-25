@@ -4,13 +4,15 @@ import UIKit
 
 /// Launch arguments: `-invite <url>` pairs with that invite instead of
 /// scanning (simulator, UI tests); `-uitest` leaves brightness alone and uses
-/// separate Keychain items.
+/// separate Keychain items and theme; `-resetPadTheme` starts from the default theme.
 struct LaunchOptions {
     var invite: PairingInvite?
     var uiTest = false
+    var resetTheme = false
 
     init(arguments: [String]) {
         uiTest = arguments.contains("-uitest")
+        resetTheme = arguments.contains("-resetPadTheme")
         if let i = arguments.firstIndex(of: "-invite"), i + 1 < arguments.count {
             invite = PairingInvite.parse(arguments[i + 1])
         }
@@ -62,11 +64,16 @@ final class RootViewController: UIViewController {
     private let options: LaunchOptions
     private let store: MacStore
     private let transport = NWDatagramTransport()
+    private let themeModel: PadThemeModel
     private var current: UIViewController?
 
     init(options: LaunchOptions) {
         self.options = options
         self.store = KeychainMacStore(service: options.uiTest ? "dev.wirelesstrackpad.phone.uitest" : "dev.wirelesstrackpad.phone")
+        // UI tests keep their theme in a separate suite so a test run never repaints the person's pad.
+        let defaults = options.uiTest ? UserDefaults(suiteName: "dev.wirelesstrackpad.phone.uitest") ?? .standard : .standard
+        if options.resetTheme { defaults.removeObject(forKey: PadThemeStore.key) }
+        self.themeModel = PadThemeModel(store: PadThemeStore(defaults: defaults))
         super.init(nibName: nil, bundle: nil)
     }
 
@@ -118,7 +125,7 @@ final class RootViewController: UIViewController {
             showPairing(startingWith: nil)
             return
         }
-        let pad = PadViewController(client: client, changesBrightness: !options.uiTest)
+        let pad = PadViewController(client: client, changesBrightness: !options.uiTest, themeModel: themeModel)
         pad.onForget = { [weak self, weak pad] in
             guard let self else { return }
             pad?.leave()
