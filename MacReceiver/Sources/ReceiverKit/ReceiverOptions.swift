@@ -1,0 +1,57 @@
+import Foundation
+
+/// Command-line flags shared with the iPhone builder's tests and evidence runs.
+public struct ReceiverOptions: Equatable, Sendable {
+    public var port: UInt16?
+    public var dryRun = false
+    public var autoApprove = false
+    public var printInvite = false
+    public var inviteHost: String?
+    public var snapshot: String?
+    /// No menu bar UI; log events to stdout and run until killed.
+    public var headless = false
+    /// Folder for the key and paired phones instead of Application Support.
+    public var dataDir: String?
+
+    public init() {}
+
+    public struct ParseError: Error, CustomStringConvertible {
+        public let description: String
+        public init(description: String) { self.description = description }
+    }
+
+    public static let usage = """
+    usage: TrackpadReceiver [--port N] [--dry-run] [--auto-approve] [--print-invite]
+                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR]
+    """
+
+    public static func parse(_ args: [String]) throws -> ReceiverOptions {
+        var o = ReceiverOptions()
+        var it = args.makeIterator()
+        func value(_ flag: String) throws -> String {
+            guard let v = it.next() else { throw ParseError(description: "\(flag) needs a value") }
+            return v
+        }
+        while let a = it.next() {
+            switch a {
+            case "--port":
+                let v = try value(a)
+                guard let p = UInt16(v) else { throw ParseError(description: "bad port \(v)") }
+                o.port = p
+            case "--dry-run": o.dryRun = true
+            case "--auto-approve": o.autoApprove = true
+            case "--print-invite": o.printInvite = true
+            case "--invite-host": o.inviteHost = try value(a)
+            case "--snapshot": o.snapshot = try value(a)
+            case "--headless": o.headless = true
+            case "--data-dir": o.dataDir = try value(a)
+            // Xcode and LaunchServices add these when launching an app bundle.
+            case let s where s.hasPrefix("-psn_") || s == "-NSDocumentRevisionsDebugMode":
+                _ = s.hasPrefix("-psn_") ? nil : it.next()
+            default:
+                throw ParseError(description: "unknown argument \(a)")
+            }
+        }
+        return o
+    }
+}

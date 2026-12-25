@@ -20,6 +20,7 @@ public struct PairedPhone: Codable, Equatable, Sendable {
 public struct PairingRequest<Address: Hashable & Sendable>: Equatable, Sendable {
     public var phone: PairedPhone
     public var from: Address
+    public init(phone: PairedPhone, from: Address) { self.phone = phone; self.from = from }
 }
 
 public enum ReceiverOutput<Address: Hashable & Sendable>: Equatable, Sendable {
