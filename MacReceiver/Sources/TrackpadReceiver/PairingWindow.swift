@@ -158,8 +158,9 @@ struct PairingWindowView: View {
         HStack(spacing: 12) {
             Image(systemName: "iphone.radiowaves.left.and.right").font(.title3).foregroundStyle(Color.accentColor)
             VStack(alignment: .leading, spacing: 2) {
-                Text("“\(r.phone.name)” wants to pair").font(.subheadline.weight(.semibold))
+                Text("“\(r.phone.name)” wants to pair").font(.subheadline.weight(.semibold)).lineLimit(2)
                 Text("Allow it to control this Mac's pointer?").font(.caption).foregroundStyle(.secondary)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             Spacer()
             Button("Deny") { model.deny(r) }

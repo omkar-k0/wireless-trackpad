@@ -37,9 +37,9 @@ final class AppModel: ObservableObject {
     private var settingsPort: UInt16 = 0
     private var advertisedName: String?
 
-    init(options: ReceiverOptions, settings: ReceiverSettings = ReceiverSettings(), serviceName: String? = nil) {
+    init(options: ReceiverOptions, settings: ReceiverSettings = ReceiverSettings()) {
         self.options = options
-        self.serviceName = serviceName ?? options.name ?? NetworkInfo.computerName
+        self.serviceName = options.name ?? NetworkInfo.computerName
         self.settings = settings
         self.curve = settings.curve
     }

@@ -17,8 +17,9 @@ enum Snapshot {
 
         var opts = options
         opts.printInvite = false
+        opts.name = "MacBook Air"
         let defaults = UserDefaults(suiteName: "wtrackpad-snapshot-\(UUID().uuidString)")!
-        let model = AppModel(options: opts, settings: ReceiverSettings(defaults: defaults), serviceName: "MacBook Air")
+        let model = AppModel(options: opts, settings: ReceiverSettings(defaults: defaults))
         model.start(store: store) { $0.port = 0; $0.loopbackOnly = true; $0.serviceName = nil }
         guard let port = model.server?.waitUntilListening(timeout: 5) else { throw ReceiverOptions.ParseError(description: "server did not start") }
         model.status = .listening(port)
