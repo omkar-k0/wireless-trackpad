@@ -48,7 +48,14 @@ final class AppModel: ObservableObject {
     // MARK: Lifecycle
 
     func start(store: ReceiverStore, config overrides: (inout ServerConfig) -> Void = { _ in }) {
-        let injector: PointerInjector = options.dryRun ? RecordingInjector(printLines: true) : CGEventInjector(settings: settings)
+        let injector: PointerInjector
+        if options.dryRun {
+            injector = RecordingInjector(printLines: true)
+        } else if options.logActions {
+            injector = LoggingInjector(CGEventInjector(settings: settings))
+        } else {
+            injector = CGEventInjector(settings: settings)
+        }
         settingsPort = settings.port
         var config = ServerConfig(port: options.port ?? settings.port, serviceName: serviceName, autoApprove: options.autoApprove)
         overrides(&config)

@@ -28,6 +28,16 @@ final class MiscTests: XCTestCase {
         XCTAssertThrowsError(try ReceiverOptions.parse(["--port", "99999"]))
         XCTAssertThrowsError(try ReceiverOptions.parse(["--bogus"]))
         XCTAssertThrowsError(try ReceiverOptions.parse(["--port"]))
+        XCTAssertTrue(try ReceiverOptions.parse(["--log-actions"]).logActions)
+    }
+
+    func testLoggingInjectorLogsThenForwards() {
+        let inner = RecordingInjector()
+        var lines: [String] = []
+        let logger = LoggingInjector(inner) { lines.append($0) }
+        logger.perform(.click(.right, count: 1))
+        XCTAssertEqual(lines, ["ACTION click right count=1"])
+        XCTAssertEqual(inner.actions, [.click(.right, count: 1)])
     }
 
     func testPrimaryIPv4IsNotLoopback() {

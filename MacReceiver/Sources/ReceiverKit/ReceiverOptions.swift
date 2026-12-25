@@ -12,6 +12,8 @@ public struct ReceiverOptions: Equatable, Sendable {
     public var headless = false
     /// Folder for the key and paired phones instead of Application Support.
     public var dataDir: String?
+    /// Print "ACTION <...>" for every action while still posting real events.
+    public var logActions = false
 
     public init() {}
 
@@ -22,7 +24,7 @@ public struct ReceiverOptions: Equatable, Sendable {
 
     public static let usage = """
     usage: TrackpadReceiver [--port N] [--dry-run] [--auto-approve] [--print-invite]
-                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR]
+                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR] [--log-actions]
     """
 
     public static func parse(_ args: [String]) throws -> ReceiverOptions {
@@ -45,6 +47,7 @@ public struct ReceiverOptions: Equatable, Sendable {
             case "--snapshot": o.snapshot = try value(a)
             case "--headless": o.headless = true
             case "--data-dir": o.dataDir = try value(a)
+            case "--log-actions": o.logActions = true
             // Xcode and LaunchServices add these when launching an app bundle.
             case let s where s.hasPrefix("-psn_") || s == "-NSDocumentRevisionsDebugMode":
                 _ = s.hasPrefix("-psn_") ? nil : it.next()

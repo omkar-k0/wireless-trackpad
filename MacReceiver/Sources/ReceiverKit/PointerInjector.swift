@@ -49,6 +49,22 @@ public final class RecordingInjector: PointerInjector, @unchecked Sendable {
     }
 }
 
+/// Prints each action, then hands it on unchanged.
+public final class LoggingInjector: PointerInjector {
+    private let next: PointerInjector
+    private let write: (String) -> Void
+
+    public init(_ next: PointerInjector, write: @escaping (String) -> Void = { print($0); fflush(stdout) }) {
+        self.next = next
+        self.write = write
+    }
+
+    public func perform(_ action: PointerAction) {
+        write("ACTION \(action.logDescription)")
+        next.perform(action)
+    }
+}
+
 /// One event to post, as plain data so the mapping from actions to events can
 /// be tested without Accessibility and without moving the real cursor.
 public enum PlannedEvent: Equatable, Sendable {
