@@ -77,23 +77,73 @@ On one home Wi-Fi network with an iPhone 17 and a MacBook Air:
 - The app adds no smoothing. Each packet repeats the last three samples, so
   after a stall the pointer catches up instead of losing the movement.
 
-## Running it
+## Install the demo apps
 
-- Mac: `MacReceiver/scripts/make-app.sh` builds `MacReceiver/build/Wireless Trackpad.app`.
-  Open it, then use Grant Access… in its menu to allow it under Privacy &
-  Security, Accessibility. Each rebuild gets a new ad-hoc signature, so
-  macOS stops honouring the grant: remove the old entry with the minus button
-  and grant again. Pointer moves may still work without the grant; clicks and
-  scrolls do not. Show QR Code… in the menu opens the pairing window with a
-  fresh one-time code and its countdown; `--show-pairing` opens that window at
-  launch. `--name NAME` shows and advertises NAME instead of the computer's name. If the macOS firewall is on, allow the app to
-  accept incoming connections, or the phone's packets never arrive.
-- iPhone: open `iPhoneApp/Trackpad.xcodeproj`, choose your team under Signing,
-  and run on the phone. On first install, trust the developer under Settings,
-  General, VPN & Device Management.
-- Both print diagnostic lines to stdout: the receiver with `--log-actions`
-  prints every pointer action; the phone prints `LINK`, `PAIR`, `STATE` and
-  `LATENCY` lines when started with `xcrun devicectl device process launch --console`.
+You need a Mac with macOS 14 or later and Xcode with your Apple ID added under
+Settings, Accounts, and an iPhone with iOS 17 or later on the same Wi-Fi.
+
+### Mac
+
+```sh
+MacReceiver/scripts/make-app.sh --sign "Apple Development" --install
+open "/Applications/Wireless Trackpad.app"
+```
+
+This builds `MacReceiver/build/Wireless Trackpad.app`, signs it with the
+Apple Development certificate Xcode created for your Apple ID, and replaces
+`/Applications/Wireless Trackpad.app`. The app opens to its Pair a New Phone
+window with a fresh one-time code; opening it again while it runs brings the
+window back. The rest lives under the hand icon in the menu bar.
+
+- Accessibility: choose Grant Access… in the menu and turn the app on under
+  Privacy & Security, Accessibility. Pointer moves may work without it; clicks
+  and scrolls do not. A certificate signature stays the same across rebuilds,
+  so the grant survives them.
+- Without a certificate, leave out `--sign`: the app gets an ad-hoc signature,
+  which changes with every build, so macOS stops honouring the grant. Remove
+  the old entry with the minus button and grant again after each rebuild.
+- Firewall: if the macOS firewall is on, allow the app to accept incoming
+  connections, or the phone's packets never arrive.
+
+### iPhone
+
+Connect the iPhone by cable, unlock it, and turn on Developer Mode under
+Settings, Privacy & Security once. Then run:
+
+```sh
+iPhoneApp/scripts/install-on-iphone.sh TEAM_ID
+```
+
+`TEAM_ID` is your ten-character Apple Developer team identifier: the
+`OU` field printed by
+`security find-certificate -c "Apple Development" -p | openssl x509 -noout -subject`,
+or Membership details on developer.apple.com. The script builds the app in
+release mode, installs it on the first connected iPhone and opens it; pass a
+device name or identifier from `xcrun devicectl list devices` as a second
+argument to pick another. On first install, trust the developer under
+Settings, General, VPN & Device Management. A free Apple ID team's profile
+expires after 7 days; run the script again to renew it.
+
+You can also open `iPhoneApp/Trackpad.xcodeproj`, choose your team under
+Signing, and run on the phone from Xcode.
+
+### Demo
+
+1. Open Wireless Trackpad on the Mac; its pairing window shows a QR code.
+2. Open Trackpad on the iPhone and point it at the code, or scan the code
+   with the Camera app.
+3. Click Allow in the pairing window. The pad shows Connected and the phone
+   moves the Mac's pointer. Later launches reconnect without a new scan.
+
+### Options and logs
+
+- `--show-pairing` opens the pairing window at launch also when the receiver
+  runs as a bare binary; the app bundle always opens it. `--name NAME` shows
+  and advertises NAME instead of the computer's name.
+- Both apps print diagnostic lines to stdout: the receiver with `--log-actions`
+  prints every pointer action and `EVENT` lines; the phone prints `LINK`,
+  `PAIR`, `STATE` and `LATENCY` lines when started with
+  `xcrun devicectl device process launch --console`.
 
 ## Tests
 
@@ -102,7 +152,12 @@ swift test --package-path TrackpadCore
 swift test --package-path MacReceiver
 xcodebuild -project iPhoneApp/Trackpad.xcodeproj -scheme Trackpad \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:TrackpadTests test
+MacReceiver/scripts/test-make-app.sh
 ```
+
+`test-make-app.sh` packages the receiver with an ad-hoc signature, checks the
+bundle and its signature, and opens it to see the pairing window appear, so
+it needs a logged-in desktop session.
 
 The UI tests in `TrackpadUITests` drive the Simulator app against a dry-run
 receiver started with `--dry-run --auto-approve --print-invite --invite-host 127.0.0.1`;
