@@ -9,8 +9,9 @@ final class PairingWindowController {
     static let shared = PairingWindowController()
     private var window: NSWindow?
 
-    func show(model: AppModel, newCode: Bool = true) {
-        if newCode || model.invite == nil { model.showInvite() }
+    /// Every open shows a fresh code with its full two minutes.
+    func show(model: AppModel) {
+        model.showInvite()
         if window == nil {
             let w = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
             w.title = "Pair a New Phone"

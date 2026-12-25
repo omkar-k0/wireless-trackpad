@@ -245,7 +245,8 @@ final class PadViewController: UIViewController {
 
     @objc private func didBecomeActive() {
         guard isShown else { return }
-        enterPad()
+        // The customise sheet keeps full brightness until it closes.
+        if presentedViewController == nil { enterPad() }
         if timer == nil { startTicking() }
         client.reconnect()
     }
