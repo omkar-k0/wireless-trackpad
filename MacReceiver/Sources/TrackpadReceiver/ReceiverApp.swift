@@ -24,6 +24,25 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         NSApp.setActivationPolicy(.accessory)
     }
 
+    private var pairingWindow: NSWindow?
+
+    func applicationDidFinishLaunching(_ notification: Notification) {
+        guard options.showPairing else { return }
+        MainActor.assumeIsolated {
+            guard let model = launchModel else { return }
+            model.showInvite()
+            let window = NSWindow(contentRect: .zero, styleMask: [.titled, .closable], backing: .buffered, defer: false)
+            window.title = "Wireless Trackpad"
+            window.contentView = NSHostingView(rootView: MenuContentView(model: model))
+            window.isReleasedWhenClosed = false
+            window.level = .floating
+            window.center()
+            window.makeKeyAndOrderFront(nil)
+            NSApp.activate(ignoringOtherApps: true)
+            pairingWindow = window
+        }
+    }
+
     func applicationWillTerminate(_ notification: Notification) {
         MainActor.assumeIsolated { launchModel?.stop() }
     }

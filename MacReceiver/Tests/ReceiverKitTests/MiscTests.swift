@@ -29,6 +29,7 @@ final class MiscTests: XCTestCase {
         XCTAssertThrowsError(try ReceiverOptions.parse(["--bogus"]))
         XCTAssertThrowsError(try ReceiverOptions.parse(["--port"]))
         XCTAssertTrue(try ReceiverOptions.parse(["--log-actions"]).logActions)
+        XCTAssertTrue(try ReceiverOptions.parse(["--show-pairing"]).showPairing)
     }
 
     func testLoggingInjectorLogsThenForwards() {

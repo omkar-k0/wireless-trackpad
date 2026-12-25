@@ -14,6 +14,8 @@ public struct ReceiverOptions: Equatable, Sendable {
     public var dataDir: String?
     /// Print "ACTION <...>" for every action while still posting real events.
     public var logActions = false
+    /// Open a normal window with the menu's content and a fresh pairing code at launch.
+    public var showPairing = false
 
     public init() {}
 
@@ -24,7 +26,7 @@ public struct ReceiverOptions: Equatable, Sendable {
 
     public static let usage = """
     usage: TrackpadReceiver [--port N] [--dry-run] [--auto-approve] [--print-invite]
-                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR] [--log-actions]
+                            [--invite-host H] [--snapshot PNG] [--headless] [--data-dir DIR] [--log-actions] [--show-pairing]
     """
 
     public static func parse(_ args: [String]) throws -> ReceiverOptions {
@@ -48,6 +50,7 @@ public struct ReceiverOptions: Equatable, Sendable {
             case "--headless": o.headless = true
             case "--data-dir": o.dataDir = try value(a)
             case "--log-actions": o.logActions = true
+            case "--show-pairing": o.showPairing = true
             // Xcode and LaunchServices add these when launching an app bundle.
             case let s where s.hasPrefix("-psn_") || s == "-NSDocumentRevisionsDebugMode":
                 _ = s.hasPrefix("-psn_") ? nil : it.next()
