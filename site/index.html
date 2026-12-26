@@ -210,29 +210,30 @@
   </div>
 </div></section>
 
-<section id="install" class="band"><div class="frame">
-  <h2>Install</h2>
-  <div class="columns">
-    <div>
-      <h3>Mac</h3>
-      <ol>
-        <li><a href="download/Wireless-Trackpad.zip" download>Download the zip</a>, open it and drag Wireless Trackpad to Applications.</li>
-        <li>Open it. The app is not notarized, so macOS says it cannot verify it: click Done, then in System Settings, Privacy &amp; Security, click Open Anyway beside Wireless Trackpad and confirm.</li>
-        <li>Choose Grant Access… from the hand icon in the menu bar and turn Wireless Trackpad on under Privacy &amp; Security, Accessibility. Clicks and scrolls need it.</li>
-        <li>If the macOS firewall is on, allow the app to accept incoming connections.</li>
-      </ol>
-      <p class="fine">SHA-256 <code class="hash">{{ZIP_SHA256}}</code></p>
-    </div>
-    <div>
-      <h3>iPhone</h3>
-      <p>The iPhone app is not on the App Store. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later and the same Wi-Fi as the Mac.</p>
-      <h3>Pair</h3>
-      <ol>
-        <li>Open Wireless Trackpad on the Mac; it shows a QR code.</li>
-        <li>Open Trackpad on the iPhone and point it at the code.</li>
-        <li>Click Allow on the Mac. Later launches reconnect without a new scan.</li>
-      </ol>
-    </div>
+<section id="install" class="closing" aria-labelledby="install-title"><div class="frame split closing-split">
+  <div class="closing-copy">
+    <img class="closing-icon" src="favicon.svg" alt="" width="72" height="72">
+    <h2 id="install-title">Try Wireless Trackpad</h2>
+    <a class="button primary" href="download/Wireless-Trackpad.zip" download><svg aria-hidden="true"><use href="#tray"/></svg>Download for Mac</a>
+    <p class="fine">{{ZIP_SIZE}} zip · macOS 14 or later · Apple silicon and Intel<br>Signed ad hoc, not notarized by Apple</p>
+    <p class="fine hash-line">SHA-256 <code class="hash">{{ZIP_SHA256}}</code></p>
+  </div>
+  <div class="closing-steps">
+    <h3>On your Mac</h3>
+    <ol class="steps">
+      <li><p>Open the zip and drag Wireless Trackpad to Applications.</p></li>
+      <li><p>Open it. macOS says it cannot check the app: click Done, then in System Settings, Privacy &amp; Security, click <b>Open Anyway</b> beside Wireless Trackpad and confirm.</p></li>
+      <li><p>Choose <b>Grant Access…</b> from the hand icon in the menu bar and turn Wireless Trackpad on under Privacy &amp; Security, Accessibility. Clicks and scrolls need it.</p></li>
+      <li><p>If the macOS firewall is on, allow the app to accept incoming connections.</p></li>
+    </ol>
+    <h3>On your iPhone</h3>
+    <p>The iPhone app is not on the App Store. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later and the same Wi-Fi as the Mac.</p>
+    <h3>Pair</h3>
+    <ol class="steps">
+      <li><p>Open Wireless Trackpad on the Mac; it shows a QR code.</p></li>
+      <li><p>Open Trackpad on the iPhone and point it at the code.</p></li>
+      <li><p>Click Allow on the Mac. Later launches reconnect without a new scan.</p></li>
+    </ol>
   </div>
 </div></section>
 </main>

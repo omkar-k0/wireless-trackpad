@@ -145,9 +145,15 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .faq details p { margin: -6px 0 22px; max-width: 36em; }
 .faq a { color: var(--accent); }
 
-.columns { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; }
-.columns ol { padding-left: 22px; margin: 8px 0 24px; }
-.columns li { margin-bottom: 8px; }
+/* Closing download band */
+.closing { background: var(--sky); padding: 104px 0; }
+.split.closing-split { align-items: start; }
+.closing-icon { display: block; border-radius: 16px; margin-bottom: 22px; box-shadow: 5px 5px 0 var(--line); }
+.closing h2 { margin-bottom: 30px; }
+.closing-steps h3 { font: 800 26px/1.1 var(--display); letter-spacing: -0.02em; margin: 0 0 14px; }
+.closing-steps .steps + h3, .closing-steps p + h3 { margin-top: 34px; }
+.closing-steps a { color: var(--accent); }
+.hash-line { max-width: 24em; }
 .hash { font: 13px/1.4 var(--mono); word-break: break-all; }
 
 /* Parts that need the script show only once it has run; their static
@@ -210,14 +216,14 @@ html:not(.js) .js-only, .js .no-js-only { display: none; }
 .gestures tr:last-child td { border-bottom: 0; }
 
 /* Footer */
-.footer { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: start; padding-top: 40px; padding-bottom: 56px; border-top: 3px solid var(--line); font-size: 15px; color: var(--ink-2); }
+.footer { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: start; padding-top: 40px; padding-bottom: 56px; font-size: 15px; color: var(--ink-2); }
 .footer p { margin: 0; max-width: 40em; }
 .footer .brand { color: var(--ink); }
 .top { font-weight: 700; color: var(--ink); text-decoration: none; white-space: nowrap; }
 .top:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
-  .hero-grid, .split { grid-template-columns: 1fr; }
+  .hero-grid, .split, .split.how-split { grid-template-columns: 1fr; }
   .split { gap: 28px; }
   .hero-art { max-width: 440px; margin: 0 auto; }
   .mac-shot { max-width: 340px; }
@@ -226,26 +232,29 @@ html:not(.js) .js-only, .js .no-js-only { display: none; }
   .js .screen img { max-width: 260px; margin: 0 auto; }
   .js .screen figcaption { padding: 20px 0 16px; }
   .screens-thumbs { justify-content: center; }
-  .columns { grid-template-columns: 1fr; }
-  .columns { gap: 8px; }
   .footer { grid-template-columns: 1fr; gap: 16px; }
 }
 
 @media (max-width: 600px) {
   body { font-size: 17px; }
   .frame { padding: 0 20px; }
+  .footer { padding-top: 32px; padding-bottom: 40px; }
   .site-header .frame { flex-wrap: wrap; gap: 10px 24px; padding-top: 16px; padding-bottom: 8px; }
   nav { margin-left: 0; gap: 22px; font-size: 15px; }
   .hero { padding: 24px 0 64px; }
   .lede { font-size: 19px; }
   .band { padding: 64px 0; }
   .band + .band > .frame { padding-top: 64px; }
+  .closing { padding: 64px 0; }
   .stat { padding: 18px 16px; }
   .stat-value { font-size: 30px; }
   .faq summary { font-size: 18px; padding: 18px 0; }
   .button { width: 100%; justify-content: center; }
   .button.plain { width: auto; }
   .demo { padding: 12px; }
+  .screens { padding: 18px; }
+  .screens-thumbs { gap: 10px; }
+  .screens-thumbs button { width: 52px; }
   .demo-stage { grid-template-columns: 1fr 96px; gap: 12px; }
   .demo-phone { border-width: 4px; border-radius: 20px; padding: 5px; }
   .demo-pad { border-radius: 14px; }

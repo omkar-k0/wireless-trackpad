@@ -65,6 +65,17 @@ describe("the built project page", () => {
       "Can I use it at work?", "Is it open source?"]);
   });
 
+  test("closes with a second download and every install and pairing step", () => {
+    assert.ok(headings(html, 2).includes("Try Wireless Trackpad"));
+    const downloads = [...html.matchAll(/<a class="button primary" href="download\/Wireless-Trackpad\.zip" download>/g)];
+    assert.equal(downloads.length, 2);
+    for (const fact of [/drag Wireless Trackpad to Applications/, /Open Anyway beside Wireless Trackpad/,
+      /Grant Access… from the hand icon/, /Privacy & Security, Accessibility/, /macOS firewall is on/,
+      /not on the App Store/, /iOS 17 or later/, /point it at the code/, /Click Allow on the Mac/]) {
+      assert.match(text, fact);
+    }
+  });
+
   test("serves the zip whose size and SHA-256 it prints", () => {
     const zip = readFileSync(join(site.dist, "download", "Wireless-Trackpad.zip"));
     const sha = createHash("sha256").update(zip).digest("hex");
