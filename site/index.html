@@ -145,10 +145,13 @@
   <p class="note">The iPhone screenshots come from the iOS Simulator, talking to the Mac app on the same Mac, so the round-trip times on the pad are not Wi-Fi numbers.</p>
 </div></section>
 
-<section id="latency" class="band"><div class="frame">
-  <h2>Measured latency</h2>
-  <p>Measured on one home Wi-Fi network with an iPhone 17 and a MacBook Air.</p>
-  <div class="stats">
+<section id="speed" class="band" aria-labelledby="speed-title"><div class="frame split">
+  <div class="split-copy">
+    <h2 id="speed-title">How fast is it?</h2>
+    <p>Measured on one home Wi-Fi network with an iPhone 17 and a MacBook Air.</p>
+    <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. The app adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
+  </div>
+  <div class="stats panel">
     <div class="stat">
       <p class="stat-label">Touch to cursor, median</p>
       <p class="stat-value">24 ms</p>
@@ -167,7 +170,44 @@
       <p class="stat-value">86–93 ms</p>
     </div>
   </div>
-  <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. The app adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
+</div></section>
+
+<section id="faq" class="band" aria-labelledby="faq-title"><div class="frame split faq-split">
+  <h2 id="faq-title">Questions</h2>
+  <div class="faq">
+    <details>
+      <summary>Is it secure?</summary>
+      <p>Every connection is encrypted, and the Mac app answers only a phone you paired and allowed. The protocol is home-made, though, and has not had an outside security review.</p>
+    </details>
+    <details>
+      <summary>Why does macOS say it can't check the app?</summary>
+      <p>The Mac app is signed ad hoc and not notarized by Apple, so macOS refuses it the first time. Click Done, then in System Settings, Privacy &amp; Security, click Open Anyway beside Wireless Trackpad and confirm. You can compare the zip with the SHA-256 printed beside the download.</p>
+    </details>
+    <details>
+      <summary>Why does it need Accessibility?</summary>
+      <p>macOS lets an app click and scroll for you only once you allow it under Privacy &amp; Security, Accessibility. Choose Grant Access… from the hand icon in the menu bar to open that setting.</p>
+    </details>
+    <details>
+      <summary>Is the iPhone app on the App Store?</summary>
+      <p>No. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later.</p>
+    </details>
+    <details>
+      <summary>Does it work away from home Wi-Fi?</summary>
+      <p>The phone and the Mac must be on the same network. The phone finds the Mac over Bonjour or at the address in the QR code, so a network that keeps devices apart, as many office and hotel networks do, may stop it.</p>
+    </details>
+    <details>
+      <summary>How fast is it?</summary>
+      <p>On one home Wi-Fi network, touch to cursor took 24 ms at the median and 60 ms at p95, against a 40 ms target. <a href="#speed">See the measurements</a>.</p>
+    </details>
+    <details>
+      <summary>Can I use it at work?</summary>
+      <p>Not for commercial use. Its licence, PolyForm Noncommercial 1.0.0, allows personal use, research, study, hobby projects and use by charities, schools and public bodies, but not use for commercial advantage or pay.</p>
+    </details>
+    <details>
+      <summary>Is it open source?</summary>
+      <p>The source is on <a href="https://github.com/omkar-k0/wireless-trackpad">GitHub</a>, and you may read, change and share it under PolyForm Noncommercial 1.0.0. That licence forbids commercial use, so it is source-available rather than open source in the usual sense.</p>
+    </details>
+  </div>
 </div></section>
 
 <section id="install" class="band"><div class="frame">

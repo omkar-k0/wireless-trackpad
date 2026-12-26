@@ -48,6 +48,23 @@ describe("the built project page", () => {
     assert.match(text, /has not had an outside security review/);
   });
 
+  test("keeps the measured latency and why it misses the target", () => {
+    assert.ok(headings(html, 2).includes("How fast is it?"));
+    const values = [...html.matchAll(/<p class="stat-value">([^<]+)<\/p>/g)].map((m) => m[1]);
+    assert.deepEqual(values, ["24 ms", "60 ms", "13 ms", "86–93 ms"]);
+    assert.match(text, /Target was 40 ms/);
+    assert.match(text, /Wi-Fi stalls of up to about 100 ms/);
+    assert.match(text, /iPhone 17 and a MacBook Air/);
+  });
+
+  test("answers the common questions in disclosures that need no script", () => {
+    assert.ok(headings(html, 2).includes("Questions"));
+    const questions = [...html.matchAll(/<details>\s*<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
+    assert.deepEqual(questions, ["Is it secure?", "Why does macOS say it can't check the app?", "Why does it need Accessibility?",
+      "Is the iPhone app on the App Store?", "Does it work away from home Wi-Fi?", "How fast is it?",
+      "Can I use it at work?", "Is it open source?"]);
+  });
+
   test("serves the zip whose size and SHA-256 it prints", () => {
     const zip = readFileSync(join(site.dist, "download", "Wireless-Trackpad.zip"));
     const sha = createHash("sha256").update(zip).digest("hex");
