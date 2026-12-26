@@ -1,9 +1,12 @@
-import { GestureReader } from "./gestures.js";
+import { GestureReader, defaultSettings } from "./gestures.js";
 
-// The drawn pad stands for a 390 x 844 pt iPhone screen. Pointer positions are
-// converted to those points before they reach the gesture reader, so its tap
-// slop and edge margin mean the same distances as on a real phone.
-const PHONE = { width: 390, height: 844 };
+// The gesture reader works in the drawn pad's CSS pixels. A CSS pixel is about
+// a point on an iPhone, so the tap slop and multi-tap distance stay in points:
+// finger jitter is the same size however small the drawing is. Scaling them to
+// the 390 pt wide phone the pad stands for would shrink the tap slop to 2 or 3
+// pixels, and taps on a touch screen would turn into drags. Only the edge
+// margin scales, so it keeps the same share of the drawn phone as on a real one.
+const PHONE_WIDTH = 390;
 // Dragging across the whole pad width moves the pointer across 70% of the
 // drawn screen; the Mac app's pointer curve is not imitated.
 const REACH = 0.7;
@@ -24,7 +27,12 @@ export function startDemo(root) {
   const caption = root.querySelector(".demo-caption");
   const hint = root.querySelector(".pad-hint");
 
-  const reader = new GestureReader(PHONE.width, PHONE.height);
+  const reader = new GestureReader(1, 1);
+  const fitReader = () => {
+    const { width, height } = pad.getBoundingClientRect();
+    reader.bounds = { width, height };
+    reader.settings = { ...defaultSettings, edgeMargin: (defaultSettings.edgeMargin * width) / PHONE_WIDTH };
+  };
   const pos = { x: 0, y: 0 };
   const dots = new Map();
   let lastCaption = "";
@@ -58,14 +66,14 @@ export function startDemo(root) {
     for (const g of gestures) {
       menu.hidden = !(g.kind === "click" && g.button === "right");
       if (g.kind === "move") {
-        const gain = (display.clientWidth * REACH) / PHONE.width;
+        const gain = (display.clientWidth * REACH) / reader.bounds.width;
         pos.x += g.dx * gain;
         pos.y += g.dy * gain;
         place();
         say("One-finger drag", "Moves the pointer");
       } else if (g.kind === "scroll") {
         // Natural scrolling: the content follows the fingers.
-        scroller.scrollTop -= g.dy * (display.clientHeight / PHONE.height) * 2;
+        scroller.scrollTop -= g.dy * (display.clientHeight / reader.bounds.height) * 2;
         say("Two-finger drag", "Scrolls");
       } else if (g.kind === "click" && g.button === "right") {
         menu.style.transform = `translate(${pos.x + 6}px, ${pos.y + 6}px)`;
@@ -77,16 +85,9 @@ export function startDemo(root) {
     }
   };
 
-  const toPhone = (e) => {
-    const r = pad.getBoundingClientRect();
-    return {
-      x: ((e.clientX - r.left) / r.width) * PHONE.width,
-      y: ((e.clientY - r.top) / r.height) * PHONE.height,
-    };
-  };
-
   const feed = (e, phase) => {
-    const { x, y } = toPhone(e);
+    const r = pad.getBoundingClientRect();
+    const x = e.clientX - r.left, y = e.clientY - r.top;
     apply(reader.feed({ id: e.pointerId, x, y, phase, t: e.timeStamp / 1000 }));
   };
 
@@ -110,6 +111,7 @@ export function startDemo(root) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     pad.setPointerCapture(e.pointerId);
+    if (dots.size === 0) fitReader();
     showDot(e);
     feed(e, "began");
   });
@@ -130,6 +132,7 @@ export function startDemo(root) {
   // two-finger gestures.
   pad.addEventListener("wheel", (e) => {
     e.preventDefault();
+    fitReader();
     apply([{ kind: "scroll", dx: 0, dy: -e.deltaY / 2 }]);
   }, { passive: false });
   pad.addEventListener("contextmenu", (e) => {

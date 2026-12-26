@@ -9,7 +9,7 @@
 //   { kind: "scroll", dx, dy }   raw finger movement of the two-finger midpoint
 //   { kind: "click", button: "left" | "right", count }
 
-const SETTINGS = Object.freeze({
+export const defaultSettings = Object.freeze({
   tapSlop: 8,
   tapMaxDuration: 0.25,
   multiTapInterval: 0.5,
@@ -18,9 +18,9 @@ const SETTINGS = Object.freeze({
 });
 
 export class GestureReader {
-  constructor(width, height) {
+  constructor(width, height, settings = {}) {
     this.bounds = { width, height };
-    this.settings = SETTINGS;
+    this.settings = { ...defaultSettings, ...settings };
     this.mode = "idle";
     this.touches = new Map();
     this.ignored = new Set();

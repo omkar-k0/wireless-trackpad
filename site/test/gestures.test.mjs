@@ -70,3 +70,22 @@ describe("the pad demo's gesture reader", () => {
     assert.deepEqual(feed([s(1, 200, 400, "began", 0), s(1, 200, 400, "cancelled", 0.05)]), []);
   });
 });
+
+describe("the gesture reader on a small drawn pad", () => {
+  // The demo's pad is about 122 x 264 CSS pixels on a desktop: tap slop and
+  // multi-tap distance stay at their point values, the edge margin shrinks.
+  const g = new GestureReader(122, 264, { edgeMargin: 6 });
+  const feed = (samples) => samples.flatMap((x) => g.feed(x));
+
+  test("a tap with a few pixels of jitter still clicks, and a second one double-clicks", () => {
+    assert.deepEqual(feed([s(1, 60, 130, "began", 0), s(1, 65, 133, "moved", 0.05), s(1, 64, 132, "ended", 0.1)]).at(-1),
+      click(1));
+    assert.deepEqual(feed([s(1, 80, 140, "began", 0.3), s(1, 84, 143, "moved", 0.35), s(1, 84, 143, "ended", 0.4)]).at(-1),
+      click(2));
+  });
+
+  test("the edge margin passed in replaces the default", () => {
+    assert.deepEqual(feed([s(1, 10, 130, "began", 5), s(1, 10, 130, "ended", 5.1)]), [click(1)]);
+    assert.deepEqual(feed([s(1, 4, 130, "began", 6), s(1, 4, 130, "ended", 6.1)]), []);
+  });
+});
