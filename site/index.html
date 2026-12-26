@@ -98,55 +98,51 @@
   </div>
 </div></section>
 
-<section id="screenshots" class="band"><div class="frame">
-  <h2>Screenshots</h2>
-  <div class="gallery">
-    <figure class="shot mac">
-      <img src="screenshots/mac-pairing-window.png" width="880" height="1448" loading="lazy" alt="Mac pairing window with a large QR code, a countdown bar reading Expires in 1:58, a New Code button and three numbered pairing steps">
-      <figcaption>Mac: pair a new phone</figcaption>
+<section id="how" class="band" aria-labelledby="how-title"><div class="frame">
+  <div class="split how-split">
+    <figure class="mac-shot">
+      <img src="screenshots/mac-pairing-window.png" width="880" height="1448" loading="lazy" alt="The Mac app's pairing window: a large QR code, a countdown bar reading Expires in 1:58, a New Code button and three numbered pairing steps">
+      <figcaption>The Mac app's pairing window</figcaption>
     </figure>
-    <figure class="shot">
-      <img src="screenshots/iphone-scan.png" width="603" height="1311" loading="lazy" alt="iPhone pairing screen with corner brackets marking where to hold the code; in the Simulator, which has no camera, it says No camera available">
-      <figcaption>iPhone: scan the code</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="screenshots/iphone-pad.png" width="603" height="1311" loading="lazy" alt="iPhone pad in the default Graphite theme: a dark rounded surface with a grey border, the connection and latency lines at the bottom and the options button at the top right">
-      <figcaption>iPhone: the pad</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="screenshots/iphone-customise.png" width="603" height="1311" loading="lazy" alt="Customise Pad sheet with a live preview, theme presets Graphite, Midnight, Forest, Sunset and Paper, and colour pickers for surface, border, touch circles and background">
-      <figcaption>iPhone: customise the pad</figcaption>
-    </figure>
-    <figure class="shot">
-      <img src="screenshots/iphone-pad-midnight.png" width="603" height="1311" loading="lazy" alt="iPhone pad in the Midnight theme: a navy surface with a blue border, with the connection and latency lines turned off">
-      <figcaption>iPhone: Midnight theme</figcaption>
-    </figure>
+    <div class="split-copy">
+      <h2 id="how-title">How it works</h2>
+      <ol class="steps">
+        <li><p><b>Pair once.</b> The Mac app shows a QR code. Scan it with the iPhone app and click Allow on the Mac. The code works once and expires after two minutes; after that the Mac remembers the phone.</p></li>
+        <li><p><b>Encrypted every time.</b> Each connection starts with a fresh X25519 handshake, and every packet is sealed with ChaChaPoly. The Mac drops replayed packets and never answers a phone it has not paired with.</p></li>
+        <li><p><b>Nothing lost.</b> Each packet repeats the last three moves, scrolls and clicks, so one lost packet loses nothing. If packets stop, the Mac lets go of any held button after half a second.</p></li>
+        <li><p><b>Back on its own.</b> After sleep or a change of network, the phone looks for the Mac over Bonjour and at its last address, every second for up to five seconds, then offers Retry.</p></li>
+      </ol>
+      <p class="note">The protocol is home-made and has not had an outside security review.</p>
+    </div>
   </div>
-  <p class="note">The iPhone screenshots come from the iOS Simulator, talking to a receiver on the same Mac, so the round-trip times on the pad are not Wi-Fi numbers.</p>
-</div></section>
 
-<section id="how" class="band"><div class="frame">
-  <h2>How it works</h2>
-  <ol class="steps">
-    <li>
-      <h3>Pair once with a QR code</h3>
-      <p>The Mac shows a QR code holding its name, address, port, public key and a one-time token valid for two minutes. The phone scans it and answers with its own key; you click Allow on the Mac, which then remembers the phone.</p>
-    </li>
-    <li>
-      <h3>Every connection is encrypted</h3>
-      <p>Each connection runs a fresh X25519 handshake, and every packet is sealed with ChaChaPoly. The Mac drops replayed packets and never answers a phone it has not paired with.</p>
-    </li>
-    <li>
-      <h3>Packets that survive loss</h3>
-      <p>Each packet repeats the last three moves, scrolls and clicks, so one lost packet loses nothing. If packets stop, the Mac releases any held button after half a second.</p>
-    </li>
-    <li>
-      <h3>Reconnects on its own</h3>
-      <p>After sleep or a change of network the phone looks for the Mac over Bonjour and at its last address, every second for up to five seconds, then offers Retry.</p>
-    </li>
-  </ol>
-
-  <p class="note">The protocol is home-made and has not had an outside security review.</p>
+  <div class="screens panel">
+    <div class="screens-stage">
+      <figure class="screen" id="screen-scan">
+        <img src="screenshots/iphone-scan.png" width="603" height="1311" loading="lazy" alt="The iPhone app's pairing screen with corner brackets marking where to hold the code; in the Simulator, which has no camera, it says No camera available">
+        <figcaption><h3>Scan the code</h3><p>Point the iPhone app at the code on your Mac. In the Simulator, which has no camera, it says No camera available.</p></figcaption>
+      </figure>
+      <figure class="screen" id="screen-pad">
+        <img src="screenshots/iphone-pad.png" width="603" height="1311" loading="lazy" alt="The pad in the default Graphite theme: a dark rounded surface with a grey border, the connection and latency lines at the bottom and the options button at the top right">
+        <figcaption><h3>The pad</h3><p>The whole screen is the pad, here in the Graphite theme. The lines at the bottom show the connection and the round-trip time.</p></figcaption>
+      </figure>
+      <figure class="screen" id="screen-customise">
+        <img src="screenshots/iphone-customise.png" width="603" height="1311" loading="lazy" alt="The Customise Pad sheet with a live preview, theme presets Graphite, Midnight, Forest, Sunset and Paper, and colour pickers for surface, border, touch circles and background">
+        <figcaption><h3>Customise the pad</h3><p>Pick a theme, or set the surface, border, touch-circle and background colours yourself. Changes apply at once and are kept.</p></figcaption>
+      </figure>
+      <figure class="screen" id="screen-midnight">
+        <img src="screenshots/iphone-pad-midnight.png" width="603" height="1311" loading="lazy" alt="The pad in the Midnight theme: a navy surface with a blue border, with the connection and latency lines turned off">
+        <figcaption><h3>Midnight theme</h3><p>The Midnight theme, with the connection and latency lines turned off.</p></figcaption>
+      </figure>
+    </div>
+    <div class="screens-thumbs js-only" role="group" aria-label="Choose an iPhone screen">
+      <button type="button" aria-controls="screen-scan" aria-pressed="true"><img src="screenshots/iphone-scan.png" width="603" height="1311" loading="lazy" alt="Scan the code"></button>
+      <button type="button" aria-controls="screen-pad" aria-pressed="false"><img src="screenshots/iphone-pad.png" width="603" height="1311" loading="lazy" alt="The pad"></button>
+      <button type="button" aria-controls="screen-customise" aria-pressed="false"><img src="screenshots/iphone-customise.png" width="603" height="1311" loading="lazy" alt="Customise the pad"></button>
+      <button type="button" aria-controls="screen-midnight" aria-pressed="false"><img src="screenshots/iphone-pad-midnight.png" width="603" height="1311" loading="lazy" alt="Midnight theme"></button>
+    </div>
+  </div>
+  <p class="note">The iPhone screenshots come from the iOS Simulator, talking to the Mac app on the same Mac, so the round-trip times on the pad are not Wi-Fi numbers.</p>
 </div></section>
 
 <section id="latency" class="band"><div class="frame">

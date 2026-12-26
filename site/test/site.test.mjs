@@ -34,6 +34,20 @@ describe("the built project page", () => {
     assert.match(html, /id="try"/);
   });
 
+  test("shows the Mac pairing window beside the steps and every iPhone screen", () => {
+    assert.ok(headings(html, 2).includes("How it works"));
+    const shots = ["mac-pairing-window", "iphone-scan", "iphone-pad", "iphone-customise", "iphone-pad-midnight"];
+    for (const name of shots) {
+      assert.ok(existsSync(join(site.dist, "screenshots", `${name}.png`)), name);
+      assert.match(html, new RegExp(`<figure class="(?:mac-shot|screen)"[^>]*>\\s*<img src="screenshots/${name}\\.png"`), name);
+    }
+    // Without the script no screen may be hidden; the switcher hides them itself.
+    assert.doesNotMatch(html, /<figure class="screen"[^>]*\bhidden\b/);
+    assert.match(html, /<div class="screens-thumbs js-only"/);
+    assert.match(text, /come from the iOS Simulator/);
+    assert.match(text, /has not had an outside security review/);
+  });
+
   test("serves the zip whose size and SHA-256 it prints", () => {
     const zip = readFileSync(join(site.dist, "download", "Wireless-Trackpad.zip"));
     const sha = createHash("sha256").update(zip).digest("hex");
