@@ -24,6 +24,8 @@ The iPhone screenshots come from the iOS Simulator.
 | `iPhoneApp/` | iPhone app for iOS 17 or later |
 | `site/` | The project page, with the Mac app download |
 | `.scratch/wireless-trackpad/issues/` | The MVP's tickets |
+| `.scratch/project-page-revamp/` | The project page revamp's spec and tickets |
+| `GLOSSARY.md` | The words the project uses for its parts |
 
 ## Gestures (P0)
 
@@ -158,10 +160,18 @@ Signing, and run on the phone from Xcode.
 ## Project page
 
 `site/` holds the page Vercel serves at https://wireless-trackpad.vercel.app.
-Vercel runs `site/build.sh` (see `vercel.json`), which copies the page, the
-screenshots from `docs/screenshots` and the download into `site/dist`, prints
-the download's size and SHA-256 on the page, and fails when the page links to a
-file it does not ship. Each push to `main` redeploys it.
+Vercel runs `site/build.sh` (see `vercel.json`), which copies the page, its
+assets, the screenshots from `docs/screenshots` and the download into
+`site/dist`, prints the download's size and SHA-256 on the page, and fails when
+the page, its styles or its scripts name a file it does not ship. Each push to
+`main` redeploys it.
+
+The page loads nothing from other sites. Its heading font, Rubik ExtraBold,
+ships in `site/assets/fonts` under the SIL Open Font Licence. Its one script
+adds the pad demo and the iPhone screen switcher; without JavaScript the page
+shows the gestures table and every screenshot instead. The demo's gesture
+reader, `site/assets/gestures.js`, is a port of `GestureRecognizer` in
+`TrackpadCore`; change both together.
 
 To refresh the download after changing the Mac app:
 
@@ -174,6 +184,13 @@ It builds one binary for Apple silicon and Intel, signs it ad hoc and writes
 built from. Run `sh site/build.sh` and open `site/dist/index.html` to preview
 the page.
 
+To test the page, run `node --test site/test/` (Node 20 or later, nothing to
+install). It builds the page into a throwaway copy and checks the result:
+each section, the latency numbers, the screenshots, the download against its
+printed size and SHA-256, that nothing loads from other sites, and that a
+missing file fails the build. It also replays the app's gesture test traces
+through the demo's gesture reader.
+
 ## Tests
 
 ```sh
@@ -182,6 +199,7 @@ swift test --package-path MacReceiver
 xcodebuild -project iPhoneApp/Trackpad.xcodeproj -scheme Trackpad \
   -destination 'platform=iOS Simulator,name=iPhone 17' -only-testing:TrackpadTests test
 MacReceiver/scripts/test-make-app.sh
+node --test site/test/
 ```
 
 `test-make-app.sh` packages the receiver with an ad-hoc signature, checks the
