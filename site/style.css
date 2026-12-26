@@ -116,6 +116,68 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .columns li { margin-bottom: 8px; }
 .hash { font: 13px/1.4 var(--mono); word-break: break-all; }
 
+/* Parts that need the script show only once it has run; their static
+   stand-ins show only without it. */
+.js-only { display: none !important; }
+.js .js-only { display: revert !important; }
+.js .demo.js-only { display: block !important; }
+.js .no-js-only { display: none !important; }
+
+/* Two-column sections: words on one side, a picture or panel on the other */
+.split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: center; }
+.split-copy p { max-width: 28em; }
+
+/* Try the pad */
+.demo { margin: 0; padding: 18px; }
+.demo-stage { display: grid; grid-template-columns: 1fr 150px; gap: 22px; align-items: end; }
+.demo-mac { display: grid; justify-items: center; }
+.mac-display {
+  position: relative; width: 100%; aspect-ratio: 16 / 10; overflow: hidden;
+  border: 8px solid var(--ink); border-bottom-width: 0; border-radius: 14px 14px 0 0;
+  background: linear-gradient(160deg, #e9f4ff, #9fcbff);
+}
+.mac-chin { width: 100%; height: 18px; background: var(--ink); border-radius: 0 0 14px 14px; }
+.mac-stand { width: 26%; height: 22px; background: var(--ink); clip-path: polygon(14% 0, 86% 0, 100% 100%, 0 100%); opacity: .85; }
+.mac-menubar { height: 14px; background: rgba(255, 255, 255, .7); display: flex; gap: 10px; align-items: center; padding: 0 10px; }
+.mac-menubar span { width: 26px; height: 5px; border-radius: 3px; background: var(--ink); opacity: .45; }
+.mac-menubar span:first-child { width: 10px; opacity: .8; }
+.mac-window { position: absolute; left: 12%; top: 16%; width: 64%; height: 72%; background: var(--white); border: 2px solid var(--ink); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.mac-titlebar { flex: none; height: 18px; border-bottom: 2px solid var(--ink); display: flex; gap: 5px; align-items: center; padding: 0 8px; background: #eef5ff; }
+.mac-titlebar i { width: 7px; height: 7px; border-radius: 50%; background: var(--ink); opacity: .35; }
+.mac-scroll { flex: 1; overflow: hidden; }
+.mac-content { height: 400%; margin: 12px 14px; background: repeating-linear-gradient(to bottom, #c9d6ea 0 7px, transparent 7px 18px, #c9d6ea 18px 25px, transparent 25px 36px, #c9d6ea 36px 43px, transparent 43px 62px); mask-image: linear-gradient(to right, #000 0 86%, transparent); }
+.mac-pointer { position: absolute; left: 0; top: 0; width: 18px; height: 26px; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, .3)); pointer-events: none; }
+.mac-ripple { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--accent); opacity: 0; pointer-events: none; }
+.mac-ripple.on { animation: ripple .45s ease-out; }
+@keyframes ripple { from { opacity: 1; scale: .4; } to { opacity: 0; scale: 1.4; } }
+@media (prefers-reduced-motion: reduce) { .mac-ripple.on { animation: ripple-still .6s steps(1); } }
+@keyframes ripple-still { from { opacity: 1; } to { opacity: 0; } }
+.mac-menu { position: absolute; left: 0; top: 0; display: grid; min-width: 86px; padding: 4px; background: var(--white); border: 2px solid var(--ink); border-radius: 8px; font-size: 12px; line-height: 1.6; box-shadow: 3px 3px 0 var(--ink); }
+.mac-menu[hidden] { display: none; }
+.mac-menu span { padding: 0 8px; border-radius: 4px; }
+.mac-menu span:first-child { background: var(--accent); color: var(--white); }
+
+.demo-phone { border: 6px solid var(--ink); border-radius: 30px; padding: 8px; background: var(--white); }
+.demo-pad {
+  position: relative; aspect-ratio: 390 / 844; overflow: hidden;
+  border-radius: 20px; background: #1c1c1f; box-shadow: inset 0 0 0 3px #48484c;
+  touch-action: none; user-select: none; -webkit-user-select: none; cursor: grab;
+  display: grid; place-items: center;
+}
+.demo-pad:active { cursor: grabbing; }
+.pad-hint { color: #a3a3ab; font-size: 14px; font-weight: 600; }
+.pad-hint[hidden] { display: none; }
+.pad-dot { position: absolute; left: -17px; top: -17px; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, .28); border: 2px solid rgba(255, 255, 255, .6); pointer-events: none; }
+
+.demo figcaption { margin-top: 16px; border-top: 2px solid var(--rule); padding-top: 12px; }
+.demo-caption { font-size: 20px; margin: 0 0 4px; min-height: 1.55em; }
+.demo-caption b { font-family: var(--display); font-weight: 800; letter-spacing: -0.01em; }
+.demo-note { font-size: 14px; color: var(--ink-2); margin: 0; }
+
+.gestures { background: var(--white); border: 3px solid var(--line); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; overflow: hidden; }
+.gestures caption { text-align: left; font-weight: 800; font-size: 21px; padding-bottom: 10px; }
+.gestures tr:last-child td { border-bottom: 0; }
+
 /* Footer */
 .footer { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: start; padding-top: 40px; padding-bottom: 56px; border-top: 3px solid var(--line); font-size: 15px; color: var(--ink-2); }
 .footer p { margin: 0; max-width: 40em; }
@@ -124,7 +186,8 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .top:hover { text-decoration: underline; }
 
 @media (max-width: 900px) {
-  .hero-grid { grid-template-columns: 1fr; }
+  .hero-grid, .split { grid-template-columns: 1fr; }
+  .split { gap: 28px; }
   .hero-art { max-width: 440px; margin: 0 auto; }
   .gallery { grid-template-columns: repeat(2, 1fr); }
   .gallery .mac { grid-column: 1 / -1; max-width: 360px; margin: 0 auto; }
@@ -146,4 +209,10 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
   .stat-value { font-size: 28px; }
   .button { width: 100%; justify-content: center; }
   .button.plain { width: auto; }
+  .demo { padding: 12px; }
+  .demo-stage { grid-template-columns: 1fr 96px; gap: 12px; }
+  .demo-phone { border-width: 4px; border-radius: 20px; padding: 5px; }
+  .demo-pad { border-radius: 14px; }
+  .mac-display { border-width: 5px; }
+  .demo-caption { font-size: 17px; }
 }

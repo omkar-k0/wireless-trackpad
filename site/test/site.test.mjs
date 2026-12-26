@@ -21,6 +21,19 @@ describe("the built project page", () => {
     assert.match(text, /macOS 14 or later/);
   });
 
+  test("offers the pad demo, with the gestures table for visitors without JavaScript", () => {
+    assert.ok(headings(html, 2).includes("Try the pad"));
+    assert.match(html, /<figure class="demo [^"]*js-only"/);
+    assert.match(text, /It is not connected to any Mac/);
+    const table = html.match(/<div class="no-js-only">([\s\S]*?)<\/div>/)[1];
+    for (const row of ["One-finger drag Moves the pointer", "Tap, double tap, triple tap Click, double click, triple click",
+      "Two-finger tap Right click", "Two-finger drag Scrolls"]) {
+      assert.match(textOf(table), new RegExp(row));
+    }
+    assert.match(html, /href="#try"/);
+    assert.match(html, /id="try"/);
+  });
+
   test("serves the zip whose size and SHA-256 it prints", () => {
     const zip = readFileSync(join(site.dist, "download", "Wireless-Trackpad.zip"));
     const sha = createHash("sha256").update(zip).digest("hex");
