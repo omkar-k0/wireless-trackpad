@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 480" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <!-- An iPhone whose touch sends Wi-Fi waves to a Mac pointer. Colours match
+       style.css: navy ink #0d1b3a, accent #1f66e5, pale sky #cfe8ff. -->
+  <ellipse cx="190" cy="452" rx="128" ry="14" fill="#0d1b3a" opacity=".14"/>
+
+  <g transform="rotate(-9 190 245)">
+    <rect x="80" y="40" width="220" height="404" rx="42" fill="#ffffff" stroke="#0d1b3a" stroke-width="9"/>
+    <rect x="76" y="120" width="10" height="40" rx="4" fill="#0d1b3a"/>
+    <rect x="294" y="150" width="10" height="60" rx="4" fill="#0d1b3a"/>
+    <rect x="100" y="62" width="180" height="360" rx="28" fill="#e9f4ff" stroke="#0d1b3a" stroke-width="5"/>
+    <rect x="158" y="76" width="64" height="16" rx="8" fill="#0d1b3a"/>
+    <path d="M132 380 C150 352 158 330 176 312 S206 282 214 266" stroke="#1f66e5" stroke-width="7" stroke-dasharray="2 16" opacity=".9"/>
+    <circle cx="214" cy="262" r="40" stroke="#1f66e5" stroke-width="5" opacity=".35"/>
+    <circle cx="214" cy="262" r="24" fill="#1f66e5" stroke="#0d1b3a" stroke-width="5"/>
+    <circle cx="206" cy="254" r="7" fill="#ffffff" opacity=".7" stroke="none"/>
+    <rect x="160" y="398" width="60" height="6" rx="3" fill="#0d1b3a" opacity=".5"/>
+  </g>
+
+  <g stroke="#0d1b3a" stroke-width="10">
+    <path d="M318 168 Q338 188 330 214"/>
+    <path d="M340 140 Q376 180 360 226"/>
+    <path d="M362 112 Q414 172 390 238"/>
+  </g>
+
+  <g transform="translate(408 196) rotate(-14)">
+    <path d="M10 10 L10 154 L46 120 L72 176 L98 164 L72 110 L122 110 Z" fill="#1f66e5" stroke="#1f66e5" stroke-width="10"/>
+    <path d="M0 0 L0 144 L36 110 L62 166 L88 154 L62 100 L112 100 Z" fill="#ffffff" stroke="#0d1b3a" stroke-width="10"/>
+  </g>
+  <g stroke="#0d1b3a" stroke-width="8">
+    <path d="M520 360 L540 372"/>
+    <path d="M500 392 L514 412"/>
+    <path d="M474 404 L476 428"/>
+  </g>
+
+  <path d="M470 34 Q474 62 500 66 Q474 70 470 98 Q466 70 440 66 Q466 62 470 34 Z" fill="#0d1b3a"/>
+  <path d="M520 104 Q522 120 536 122 Q522 124 520 140 Q518 124 504 122 Q518 120 520 104 Z" fill="#0d1b3a"/>
+  <path d="M40 112 Q42 128 56 130 Q42 132 40 148 Q38 132 24 130 Q38 128 40 112 Z" fill="#1f66e5"/>
+</svg>

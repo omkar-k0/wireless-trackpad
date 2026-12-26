@@ -3,28 +3,54 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Wireless Trackpad: use an iPhone as a trackpad for a Mac</title>
-<meta name="description" content="Wireless Trackpad turns an iPhone into a trackpad for a Mac over home Wi-Fi, with encrypted UDP packets and a menu-bar receiver.">
-<meta name="color-scheme" content="dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#cfe8ff">
+<meta name="color-scheme" content="light">
+<title>Wireless Trackpad: your iPhone is the trackpad for your Mac</title>
+<meta name="description" content="Wireless Trackpad turns an iPhone into a trackpad for a Mac on the same home Wi-Fi. Free Mac app download, encrypted, no account.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/rubik-800.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
+<script type="module" src="assets/app.js"></script>
 </head>
-<body>
-<header class="hero">
-  <div class="wrap">
-    <img class="hero-icon" src="favicon.svg" alt="" width="72" height="72">
-    <h1>Wireless Trackpad</h1>
-    <p class="lede">Use an iPhone as a trackpad for a Mac over home Wi-Fi. The iPhone app sends small encrypted UDP packets; a Mac menu-bar app turns them into pointer moves, clicks and scrolls.</p>
-    <div class="actions">
-      <a class="button primary" href="download/Wireless-Trackpad.zip" download>Download for Mac</a>
-      <a class="button" href="https://github.com/omkar-k0/wireless-trackpad">View on GitHub</a>
-    </div>
-    <p class="fine">macOS 14 or later, Apple silicon and Intel · {{ZIP_SIZE}} zip · free for noncommercial use</p>
-  </div>
-</header>
+<body id="top">
+<a class="skip" href="#content">Skip to content</a>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="tray" viewBox="0 0 24 24">
+    <path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="hand" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="2.2"/>
+    <path d="M9.5 15.5V9.2l6.4 3.7z" fill="currentColor"/>
+  </symbol>
+</svg>
 
-<main>
-<section id="screenshots" class="wrap">
+<header class="site-header"><div class="frame">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="30" height="30">Wireless Trackpad</a>
+  <nav aria-label="Main navigation">
+    <a href="#how">How it works</a>
+    <a href="#faq">FAQ</a>
+    <a href="https://github.com/omkar-k0/wireless-trackpad">GitHub <span aria-hidden="true">↗</span></a>
+  </nav>
+</div></header>
+
+<main id="content">
+<section class="hero" aria-labelledby="hero-title">
+  <div class="frame hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-title">Your iPhone is the <em>trackpad.</em></h1>
+      <p class="lede">Drag, tap and scroll on your phone, and the pointer on your Mac follows. It works over your home Wi-Fi, encrypted, with no account.</p>
+      <div class="actions">
+        <a class="button primary" href="download/Wireless-Trackpad.zip" download><svg aria-hidden="true"><use href="#tray"/></svg>Download for Mac</a>
+        <a class="button plain" href="#try"><svg aria-hidden="true"><use href="#hand"/></svg>Try the pad</a>
+      </div>
+      <p class="fine">macOS 14 or later · Apple silicon and Intel · {{ZIP_SIZE}} zip · free for noncommercial use</p>
+    </div>
+    <img class="hero-art" src="assets/hero.svg" width="560" height="480" alt="A drawn iPhone with a finger mark on its screen sends Wi-Fi waves to a large Mac pointer arrow.">
+  </div>
+</section>
+<section id="screenshots" class="band"><div class="frame">
   <h2>Screenshots</h2>
   <div class="gallery">
     <figure class="shot mac">
@@ -49,9 +75,9 @@
     </figure>
   </div>
   <p class="note">The iPhone screenshots come from the iOS Simulator, talking to a receiver on the same Mac, so the round-trip times on the pad are not Wi-Fi numbers.</p>
-</section>
+</div></section>
 
-<section id="how-it-works" class="wrap">
+<section id="how" class="band"><div class="frame">
   <h2>How it works</h2>
   <ol class="steps">
     <li>
@@ -83,9 +109,9 @@
     </tbody>
   </table>
   <p class="note">The protocol is home-made and has not had an outside security review.</p>
-</section>
+</div></section>
 
-<section id="latency" class="wrap">
+<section id="latency" class="band"><div class="frame">
   <h2>Measured latency</h2>
   <p>Measured on one home Wi-Fi network with an iPhone 17 and a MacBook Air.</p>
   <div class="stats">
@@ -108,9 +134,9 @@
     </div>
   </div>
   <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. The app adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
-</section>
+</div></section>
 
-<section id="install" class="wrap">
+<section id="install" class="band"><div class="frame">
   <h2>Install</h2>
   <div class="columns">
     <div>
@@ -134,11 +160,13 @@
       </ol>
     </div>
   </div>
-</section>
+</div></section>
 </main>
 
-<footer class="wrap">
-  <p><a href="https://github.com/omkar-k0/wireless-trackpad">Source on GitHub</a> · <a href="https://github.com/omkar-k0/wireless-trackpad/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a>: free for personal use, research, study, hobby projects, charities, schools and public bodies; not for commercial use.</p>
+<footer class="frame footer">
+  <a class="brand" href="#top"><img src="favicon.svg" alt="" width="26" height="26">Wireless Trackpad</a>
+  <p>Free for personal use, research, study, hobby projects, charities, schools and public bodies; not for commercial use. <a href="https://github.com/omkar-k0/wireless-trackpad/blob/main/LICENSE">PolyForm Noncommercial 1.0.0</a> · <a href="https://github.com/omkar-k0/wireless-trackpad">Source on GitHub</a> · Heading font Rubik, <a href="assets/fonts/Rubik-OFL.txt">SIL Open Font Licence</a></p>
+  <a class="top" href="#top">Back to top <span aria-hidden="true">↑</span></a>
 </footer>
 </body>
 </html>

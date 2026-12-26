@@ -1,0 +1,113 @@
+import { createHash } from "node:crypto";
+import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { after, before, describe, test } from "node:test";
+import assert from "node:assert/strict";
+import { build, headings, textOf } from "./build.mjs";
+
+describe("the built project page", () => {
+  let site, html, text;
+  before(() => {
+    site = build();
+    assert.equal(site.status, 0, site.stderr);
+    html = site.read("index.html");
+    text = textOf(html);
+  });
+  after(() => site.cleanup());
+
+  test("leads with the promise and a download", () => {
+    assert.deepEqual(headings(html, 1), ["Your iPhone is the trackpad."]);
+    assert.match(html, /<a [^>]*class="button primary"[^>]*href="download\/Wireless-Trackpad.zip"[^>]*>[\s\S]*?Download for Mac/);
+    assert.match(text, /macOS 14 or later/);
+  });
+
+  test("serves the zip whose size and SHA-256 it prints", () => {
+    const zip = readFileSync(join(site.dist, "download", "Wireless-Trackpad.zip"));
+    const sha = createHash("sha256").update(zip).digest("hex");
+    const size = `${(zip.length / 1e6).toFixed(1)} MB`;
+    assert.match(text, new RegExp(`SHA-256 ${sha}`));
+    assert.match(text, new RegExp(`${size.replace(".", "\\.")} zip`));
+    for (const m of html.matchAll(/href="([^"]*\.zip)"/g)) {
+      assert.equal(m[1], "download/Wireless-Trackpad.zip");
+    }
+  });
+
+  test("ships every file the page, its styles and its scripts name", () => {
+    const refs = [...html.matchAll(/(?:src|href)="([^"#:?]+)"/g)].map((m) => m[1]);
+    const css = site.read("style.css");
+    refs.push(...[...css.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]));
+    for (const ref of refs) {
+      assert.ok(existsSync(join(site.dist, ref)) && statSync(join(site.dist, ref)).isFile(), `missing ${ref}`);
+    }
+    for (const m of html.matchAll(/<script [^>]*src="([^"]+)"/g)) {
+      const js = site.read(m[1]);
+      const dir = m[1].includes("/") ? m[1].slice(0, m[1].lastIndexOf("/") + 1) : "";
+      for (const imp of js.matchAll(/from\s+"(\.\/[^"]+)"/g)) {
+        assert.ok(existsSync(join(site.dist, dir, imp[1])), `missing import ${imp[1]} of ${m[1]}`);
+      }
+    }
+  });
+
+  test("loads nothing from other sites", () => {
+    assert.match(html, /<meta http-equiv="Content-Security-Policy" content="default-src 'none';[^"]*">/);
+    const csp = html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+    assert.doesNotMatch(csp, /https?:|\*/);
+    const loads = [
+      ...[...html.matchAll(/<(?:img|script|source|iframe|video|audio)\b[^>]*\bsrc="([^"]+)"/g)].map((m) => m[1]),
+      ...[...html.matchAll(/<link\b[^>]*\bhref="([^"]+)"/g)].map((m) => m[1]),
+      ...[...site.read("style.css").matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]),
+    ];
+    assert.ok(loads.length > 0);
+    for (const url of loads) assert.doesNotMatch(url, /^["']?(?:[a-z]+:)?\/\//i, url);
+  });
+
+  test("ships the heading font with its licence", () => {
+    assert.match(site.read("style.css"), /@font-face\s*{[^}]*url\("assets\/fonts\/rubik-800.woff2"\)/);
+    assert.match(site.read("assets/fonts/Rubik-OFL.txt"), /SIL Open Font License/);
+  });
+
+  test("names the licence and links back to the top", () => {
+    assert.match(text, /PolyForm Noncommercial 1\.0\.0/);
+    assert.match(html, /href="#top"[^>]*>[^<]*Back to top/);
+  });
+});
+
+describe("the build guard", () => {
+  test("fails when the page names a file the build does not ship", () => {
+    const site = build((dir) => {
+      const page = join(dir, "index.html");
+      writeFileSync(page, readFileSync(page, "utf8").replace("</main>", '<img src="assets/missing.svg" alt=""></main>'));
+    });
+    try {
+      assert.notEqual(site.status, 0);
+      assert.match(site.stderr, /assets\/missing\.svg/);
+    } finally {
+      site.cleanup();
+    }
+  });
+
+  test("fails when the styles name a file the build does not ship", () => {
+    const site = build((dir) => {
+      const css = join(dir, "style.css");
+      writeFileSync(css, readFileSync(css, "utf8").replace("rubik-800.woff2", "gone.woff2"));
+    });
+    try {
+      assert.notEqual(site.status, 0);
+      assert.match(site.stderr, /gone\.woff2/);
+    } finally {
+      site.cleanup();
+    }
+  });
+
+  test("fails when a script imports a file the build does not ship", () => {
+    const site = build((dir) => {
+      writeFileSync(join(dir, "assets", "app.js"), 'import { x } from "./nowhere.js";\n');
+    });
+    try {
+      assert.notEqual(site.status, 0);
+      assert.match(site.stderr, /nowhere\.js/);
+    } finally {
+      site.cleanup();
+    }
+  });
+});
