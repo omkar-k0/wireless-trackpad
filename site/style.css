@@ -212,7 +212,7 @@ html:not(.js) .js-only, .js .no-js-only { display: none; }
 .demo-note { font-size: 14px; color: var(--ink-2); margin: 0; }
 
 .gestures { background: var(--white); border: 3px solid var(--line); border-radius: var(--radius); border-collapse: separate; border-spacing: 0; overflow: hidden; }
-.gestures caption { text-align: left; font-weight: 800; font-size: 21px; padding-bottom: 10px; }
+.gestures-title { margin-bottom: 12px; }
 .gestures tr:last-child td { border-bottom: 0; }
 
 /* Footer */
