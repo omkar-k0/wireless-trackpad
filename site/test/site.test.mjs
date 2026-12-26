@@ -25,7 +25,7 @@ describe("the built project page", () => {
     assert.ok(headings(html, 2).includes("Try the pad"));
     assert.match(html, /<figure class="demo [^"]*js-only"/);
     assert.match(text, /It is not connected to any Mac/);
-    const table = html.match(/<div class="no-js-only">([\s\S]*?)<\/div>/)[1];
+    const table = html.match(/<div class="gestures-fallback">([\s\S]*?)<\/div>/)[1];
     for (const row of ["One-finger drag Moves the pointer", "Tap, double tap, triple tap Click, double click, triple click",
       "Two-finger tap Right click", "Two-finger drag Scrolls"]) {
       assert.match(textOf(table), new RegExp(row));
@@ -45,7 +45,9 @@ describe("the built project page", () => {
     assert.doesNotMatch(html, /<figure class="screen"[^>]*\bhidden\b/);
     assert.match(html, /<div class="screens-thumbs js-only"/);
     assert.match(text, /come from the iOS Simulator/);
-    assert.match(text, /has not had an outside security review/);
+    assert.match(text, /QR code holding its name, address, port, public key and a one-time token valid for two minutes/);
+    assert.match(text, /answers with its own key/);
+    assert.match(text, /sends small UDP packets/);
   });
 
   test("keeps the measured latency and why it misses the target", () => {
@@ -59,10 +61,12 @@ describe("the built project page", () => {
 
   test("answers the common questions in disclosures that need no script", () => {
     assert.ok(headings(html, 2).includes("Questions"));
-    const questions = [...html.matchAll(/<details>\s*<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
+    const questions = [...html.matchAll(/<details name="faq">\s*<summary>([^<]+)<\/summary>/g)].map((m) => m[1]);
     assert.deepEqual(questions, ["Is it secure?", "Why does macOS say it can't check the app?", "Why does it need Accessibility?",
       "Is the iPhone app on the App Store?", "Does it work away from home Wi-Fi?", "How fast is it?",
       "Can I use it at work?", "Is it open source?"]);
+    const secure = html.match(/<summary>Is it secure\?<\/summary>([\s\S]*?)<\/details>/)[1];
+    assert.match(textOf(secure), /has not had an outside security review/);
   });
 
   test("closes with a second download and every install and pairing step", () => {
@@ -116,8 +120,9 @@ describe("the built project page", () => {
     for (const url of loads) assert.doesNotMatch(url, /^["']?(?:[a-z]+:)?\/\//i, url);
   });
 
-  test("ships the heading font with its licence", () => {
-    assert.match(site.read("style.css"), /@font-face\s*{[^}]*url\("assets\/fonts\/rubik-800.woff2"\)/);
+  test("ships the heading font as WOFF2 with its licence", () => {
+    const font = readFileSync(join(site.dist, "assets", "fonts", "rubik-800.woff2"));
+    assert.equal(font.subarray(0, 4).toString("latin1"), "wOF2");
     assert.match(site.read("assets/fonts/Rubik-OFL.txt"), /SIL Open Font License/);
   });
 
@@ -128,41 +133,26 @@ describe("the built project page", () => {
 });
 
 describe("the build guard", () => {
-  test("fails when the page names a file the build does not ship", () => {
-    const site = build((dir) => {
-      const page = join(dir, "index.html");
-      writeFileSync(page, readFileSync(page, "utf8").replace("</main>", '<img src="assets/missing.svg" alt=""></main>'));
-    });
+  const expectFailure = (mutate, named) => {
+    const site = build(mutate);
     try {
       assert.notEqual(site.status, 0);
-      assert.match(site.stderr, /assets\/missing\.svg/);
+      assert.match(site.stderr, named);
     } finally {
       site.cleanup();
     }
+  };
+  const edit = (path, from, to) => writeFileSync(path, readFileSync(path, "utf8").replace(from, to));
+
+  test("fails when the page names a file the build does not ship", () => {
+    expectFailure((dir) => edit(join(dir, "index.html"), "</main>", '<img src="assets/missing.svg" alt=""></main>'), /assets\/missing\.svg/);
   });
 
   test("fails when the styles name a file the build does not ship", () => {
-    const site = build((dir) => {
-      const css = join(dir, "style.css");
-      writeFileSync(css, readFileSync(css, "utf8").replace("rubik-800.woff2", "gone.woff2"));
-    });
-    try {
-      assert.notEqual(site.status, 0);
-      assert.match(site.stderr, /gone\.woff2/);
-    } finally {
-      site.cleanup();
-    }
+    expectFailure((dir) => edit(join(dir, "style.css"), "rubik-800.woff2", "gone.woff2"), /gone\.woff2/);
   });
 
   test("fails when a script imports a file the build does not ship", () => {
-    const site = build((dir) => {
-      writeFileSync(join(dir, "assets", "app.js"), 'import { x } from "./nowhere.js";\n');
-    });
-    try {
-      assert.notEqual(site.status, 0);
-      assert.match(site.stderr, /nowhere\.js/);
-    } finally {
-      site.cleanup();
-    }
+    expectFailure((dir) => edit(join(dir, "assets", "app.js"), "./screens.js", "./nowhere.js"), /nowhere\.js/);
   });
 });

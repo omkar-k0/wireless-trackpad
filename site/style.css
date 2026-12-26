@@ -13,7 +13,7 @@
   --white: #ffffff;
   --ink: #0d1b3a;
   --ink-2: #3d4b66;
-  --accent: #1f66e5;
+  --accent: #1f5fd6;
   --line: #0d1b3a;
   --rule: #b9cbe3;
   --radius: 22px;
@@ -51,7 +51,6 @@ h2 { font-size: clamp(40px, 5.6vw, 68px); margin-bottom: 22px; }
 h3 { font-size: 21px; letter-spacing: -0.01em; margin-bottom: 6px; }
 p { margin: 0 0 14px; }
 
-/* Header */
 .site-header { background: var(--sky); }
 .site-header .frame { display: flex; align-items: center; gap: 32px; padding-top: 22px; padding-bottom: 22px; }
 .brand { display: inline-flex; align-items: center; gap: 10px; font: 800 22px/1 var(--display); letter-spacing: -0.02em; text-decoration: none; }
@@ -60,7 +59,6 @@ nav { margin-left: auto; display: flex; gap: 30px; font-weight: 600; font-size: 
 nav a { text-decoration: none; }
 nav a:hover { text-decoration: underline; }
 
-/* Hero */
 .hero { background: var(--sky); padding: 40px 0 88px; }
 .hero-grid { display: grid; grid-template-columns: 1.3fr .9fr; gap: 40px; align-items: center; }
 .lede { font-size: 21px; max-width: 30em; margin: 26px 0 32px; }
@@ -80,20 +78,17 @@ nav a:hover { text-decoration: underline; }
 .button.plain:hover { text-decoration: underline; }
 .fine { font-size: 15px; color: var(--ink-2); margin-top: 22px; }
 
-/* Bands */
 .band { padding: 96px 0; }
 .band + .band > .frame { border-top: 2px solid var(--rule); padding-top: 96px; }
 .band + .band { padding-top: 0; }
 .note { font-size: 16px; color: var(--ink-2); }
 
-/* Panels and tables shared by the sections below the hero */
 .panel { background: var(--white); border: 3px solid var(--line); border-radius: var(--radius); box-shadow: 8px 8px 0 var(--line); }
 
 table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 12px 14px; border-bottom: 2px solid var(--rule); vertical-align: top; }
 th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 
-/* How it works */
 .split.how-split { grid-template-columns: .7fr 1.3fr; align-items: start; }
 .mac-shot { margin: 0; }
 .mac-shot img, .screen img { display: block; width: 100%; height: auto; border: 3px solid var(--line); border-radius: 18px; background: #000; }
@@ -123,7 +118,6 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .screens-thumbs img { display: block; width: 100%; height: auto; }
 .screens + .note { margin-top: 30px; }
 
-/* How fast is it? */
 .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; padding: 0; overflow: hidden; }
 .stat { padding: 26px 28px; }
 .stat:nth-child(odd) { border-right: 2px solid var(--rule); }
@@ -133,7 +127,6 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .stat-value { white-space: nowrap; font: 800 clamp(34px, 4vw, 50px)/1.15 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .stat-note { font-size: 15px; color: var(--accent); font-weight: 700; }
 
-/* Questions */
 .split.faq-split { align-items: start; }
 .faq { border-top: 3px solid var(--line); }
 .faq details { border-bottom: 3px solid var(--line); }
@@ -145,7 +138,6 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 .faq details p { margin: -6px 0 22px; max-width: 36em; }
 .faq a { color: var(--accent); }
 
-/* Closing download band */
 .closing { background: var(--sky); padding: 104px 0; }
 .split.closing-split { align-items: start; }
 .closing-icon { display: block; border-radius: 16px; margin-bottom: 22px; box-shadow: 5px 5px 0 var(--line); }
@@ -158,13 +150,14 @@ th { font-weight: 700; font-size: 16px; color: var(--ink-2); }
 
 /* Parts that need the script show only once it has run; their static
    stand-ins show only without it. */
-html:not(.js) .js-only, .js .no-js-only { display: none; }
+html:not(.js) .js-only { display: none; }
+/* With the script the demo shows the gestures, but its drawing is hidden from
+   screen readers, so the table stays in the page for them. */
+.js .gestures-fallback { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Two-column sections: words on one side, a picture or panel on the other */
 .split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 64px; align-items: center; }
 .split-copy p { max-width: 28em; }
 
-/* Try the pad */
 .demo { margin: 0; padding: 18px; }
 .demo-stage { display: grid; grid-template-columns: 1fr 150px; gap: 22px; align-items: end; }
 .demo-mac { display: grid; justify-items: center; }
@@ -215,7 +208,6 @@ html:not(.js) .js-only, .js .no-js-only { display: none; }
 .gestures-title { margin-bottom: 12px; }
 .gestures tr:last-child td { border-bottom: 0; }
 
-/* Footer */
 .footer { display: grid; grid-template-columns: auto 1fr auto; gap: 32px; align-items: start; padding-top: 40px; padding-bottom: 56px; font-size: 15px; color: var(--ink-2); }
 .footer p { margin: 0; max-width: 40em; }
 .footer .brand { color: var(--ink); }

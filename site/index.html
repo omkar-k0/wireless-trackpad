@@ -83,7 +83,7 @@
         <p class="demo-note">A drawing that imitates the apps. It is not connected to any Mac.</p>
       </figcaption>
     </figure>
-    <div class="no-js-only">
+    <div class="gestures-fallback">
       <h3 class="gestures-title" id="gestures-title">Gestures</h3>
       <table class="gestures" aria-labelledby="gestures-title">
         <thead><tr><th scope="col">On the phone</th><th scope="col">On the Mac</th></tr></thead>
@@ -107,8 +107,8 @@
     <div class="split-copy">
       <h2 id="how-title">How it works</h2>
       <ol class="steps">
-        <li><p><b>Pair once.</b> The Mac app shows a QR code. Scan it with the iPhone app and click Allow on the Mac. The code works once and expires after two minutes; after that the Mac remembers the phone.</p></li>
-        <li><p><b>Encrypted every time.</b> Each connection starts with a fresh X25519 handshake, and every packet is sealed with ChaChaPoly. The Mac drops replayed packets and never answers a phone it has not paired with.</p></li>
+        <li><p><b>Pair once.</b> The Mac app shows a QR code holding its name, address, port, public key and a one-time token valid for two minutes. Scan it with the iPhone app, which answers with its own key, and click Allow on the Mac. After that the Mac remembers the phone.</p></li>
+        <li><p><b>Encrypted every time.</b> The iPhone app sends small UDP packets, and the Mac app turns them into pointer moves, clicks and scrolls. Each connection starts with a fresh X25519 handshake, and every packet is sealed with ChaChaPoly. The Mac drops replayed packets and never answers a phone it has not paired with.</p></li>
         <li><p><b>Nothing lost.</b> Each packet repeats the last three moves, scrolls and clicks, so one lost packet loses nothing. If packets stop, the Mac lets go of any held button after half a second.</p></li>
         <li><p><b>Back on its own.</b> After sleep or a change of network, the phone looks for the Mac over Bonjour and at its last address, every second for up to five seconds, then offers Retry.</p></li>
       </ol>
@@ -149,7 +149,7 @@
   <div class="split-copy">
     <h2 id="speed-title">How fast is it?</h2>
     <p>Measured on one home Wi-Fi network with an iPhone 17 and a MacBook Air.</p>
-    <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. The app adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
+    <p>The p95 misses the 40 ms target because of Wi-Fi stalls of up to about 100 ms; the Mac's own handling stays under 1 ms. Wireless Trackpad adds no smoothing: after a stall the pointer catches up instead of losing the movement.</p>
   </div>
   <div class="stats panel">
     <div class="stat">
@@ -175,35 +175,35 @@
 <section id="faq" class="band" aria-labelledby="faq-title"><div class="frame split faq-split">
   <h2 id="faq-title">Questions</h2>
   <div class="faq">
-    <details>
+    <details name="faq">
       <summary>Is it secure?</summary>
       <p>Every connection is encrypted, and the Mac app answers only a phone you paired and allowed. The protocol is home-made, though, and has not had an outside security review.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Why does macOS say it can't check the app?</summary>
       <p>The Mac app is signed ad hoc and not notarized by Apple, so macOS refuses it the first time. Click Done, then in System Settings, Privacy &amp; Security, click Open Anyway beside Wireless Trackpad and confirm. You can compare the zip with the SHA-256 printed beside the download.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Why does it need Accessibility?</summary>
       <p>macOS lets an app click and scroll for you only once you allow it under Privacy &amp; Security, Accessibility. Choose Grant Access… from the hand icon in the menu bar to open that setting.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Is the iPhone app on the App Store?</summary>
       <p>No. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Does it work away from home Wi-Fi?</summary>
       <p>The phone and the Mac must be on the same network. The phone finds the Mac over Bonjour or at the address in the QR code, so a network that keeps devices apart, as many office and hotel networks do, may stop it.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>How fast is it?</summary>
       <p>On one home Wi-Fi network, touch to cursor took 24 ms at the median and 60 ms at p95, against a 40 ms target. <a href="#speed">See the measurements</a>.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Can I use it at work?</summary>
       <p>Not for commercial use. Its licence, PolyForm Noncommercial 1.0.0, allows personal use, research, study, hobby projects and use by charities, schools and public bodies, but not use for commercial advantage or pay.</p>
     </details>
-    <details>
+    <details name="faq">
       <summary>Is it open source?</summary>
       <p>The source is on <a href="https://github.com/omkar-k0/wireless-trackpad">GitHub</a>, and you may read, change and share it under PolyForm Noncommercial 1.0.0. That licence forbids commercial use, so it is source-available rather than open source in the usual sense.</p>
     </details>
@@ -224,7 +224,7 @@
       <li><p>Open the zip and drag Wireless Trackpad to Applications.</p></li>
       <li><p>Open it. macOS says it cannot check the app: click Done, then in System Settings, Privacy &amp; Security, click <b>Open Anyway</b> beside Wireless Trackpad and confirm.</p></li>
       <li><p>Choose <b>Grant Access…</b> from the hand icon in the menu bar and turn Wireless Trackpad on under Privacy &amp; Security, Accessibility. Clicks and scrolls need it.</p></li>
-      <li><p>If the macOS firewall is on, allow the app to accept incoming connections.</p></li>
+      <li><p>If the macOS firewall is on, allow Wireless Trackpad to accept incoming connections.</p></li>
     </ol>
     <h3>On your iPhone</h3>
     <p>The iPhone app is not on the App Store. Build it onto your phone with Xcode and a free Apple ID, as the <a href="https://github.com/omkar-k0/wireless-trackpad#iphone">README explains</a>. It needs iOS 17 or later and the same Wi-Fi as the Mac.</p>

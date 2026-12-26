@@ -95,7 +95,7 @@ From top to bottom the page has:
 - Mouse fallback in the demo: a mouse drag moves, a mouse click clicks, the wheel scrolls and the secondary button right-clicks.
 - The screenshot switcher is a list of thumbnails that are buttons; choosing one shows that screen large. Without the script, the screens show as a row.
 - Respect reduced motion: no decorative animation; the demo pointer only moves when the visitor moves it.
-- The README's Project page section gains the test command; the README's other sections are unchanged.
+- The README's Project page and Tests sections name the site test, and its layout table lists the spec and the glossary; its other sections are unchanged.
 
 ## Testing Decisions
 

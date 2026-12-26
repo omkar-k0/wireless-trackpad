@@ -22,7 +22,6 @@ export function build(mutate = () => {}) {
   const dist = join(root, "site", "dist");
   return {
     status: run.status,
-    stdout: run.stdout,
     stderr: run.stderr,
     dist,
     read: (path) => readFileSync(join(dist, path), "utf8"),

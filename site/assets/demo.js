@@ -5,10 +5,10 @@ import { GestureReader } from "./gestures.js";
 // slop and edge margin mean the same distances as on a real phone.
 const PHONE = { width: 390, height: 844 };
 // Dragging across the whole pad width moves the pointer across 70% of the
-// drawn screen; the real app's pointer curve is not imitated.
+// drawn screen; the Mac app's pointer curve is not imitated.
 const REACH = 0.7;
 
-const NAMES = {
+const TAP_CAPTIONS = {
   1: ["Tap", "Click"],
   2: ["Double tap", "Double click"],
   3: ["Triple tap", "Triple click"],
@@ -48,34 +48,31 @@ export function startDemo(root) {
 
   const flash = (count) => {
     ripple.style.transform = `translate(${pos.x}px, ${pos.y}px)`;
-    ripple.dataset.count = String(count);
     ripple.classList.remove("on");
     void ripple.offsetWidth; // restart the CSS animation
     ripple.classList.add("on");
   };
 
   const apply = (gestures) => {
+    hint.hidden = true;
     for (const g of gestures) {
+      menu.hidden = !(g.kind === "click" && g.button === "right");
       if (g.kind === "move") {
         const gain = (display.clientWidth * REACH) / PHONE.width;
         pos.x += g.dx * gain;
         pos.y += g.dy * gain;
         place();
-        menu.hidden = true;
         say("One-finger drag", "Moves the pointer");
       } else if (g.kind === "scroll") {
         // Natural scrolling: the content follows the fingers.
         scroller.scrollTop -= g.dy * (display.clientHeight / PHONE.height) * 2;
-        menu.hidden = true;
         say("Two-finger drag", "Scrolls");
       } else if (g.kind === "click" && g.button === "right") {
         menu.style.transform = `translate(${pos.x + 6}px, ${pos.y + 6}px)`;
-        menu.hidden = false;
         say("Two-finger tap", "Right click");
       } else if (g.kind === "click") {
-        menu.hidden = true;
         flash(g.count);
-        say(...NAMES[g.count]);
+        say(...TAP_CAPTIONS[g.count]);
       }
     }
   };
@@ -113,7 +110,6 @@ export function startDemo(root) {
     if (e.pointerType === "mouse" && e.button !== 0) return;
     e.preventDefault();
     pad.setPointerCapture(e.pointerId);
-    hint.hidden = true;
     showDot(e);
     feed(e, "began");
   });
@@ -122,27 +118,22 @@ export function startDemo(root) {
     showDot(e);
     feed(e, "moved");
   });
-  pad.addEventListener("pointerup", (e) => {
+  const lift = (phase) => (e) => {
     if (!dots.has(e.pointerId)) return;
     dropDot(e);
-    feed(e, "ended");
-  });
-  pad.addEventListener("pointercancel", (e) => {
-    if (!dots.has(e.pointerId)) return;
-    dropDot(e);
-    feed(e, "cancelled");
-  });
+    feed(e, phase);
+  };
+  pad.addEventListener("pointerup", lift("ended"));
+  pad.addEventListener("pointercancel", lift("cancelled"));
 
   // A mouse has no second finger: its wheel and right button stand in for the
   // two-finger gestures.
   pad.addEventListener("wheel", (e) => {
     e.preventDefault();
-    hint.hidden = true;
     apply([{ kind: "scroll", dx: 0, dy: -e.deltaY / 2 }]);
   }, { passive: false });
   pad.addEventListener("contextmenu", (e) => {
     e.preventDefault();
-    hint.hidden = true;
     apply([{ kind: "click", button: "right", count: 1 }]);
   });
 

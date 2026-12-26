@@ -1,7 +1,7 @@
-// A line-for-line port of the iPhone app's GestureRecognizer
-// (TrackpadCore/Sources/TrackpadCore/GestureRecognizer.swift), so the pad demo
-// answers each touch the way the real pad does. Keep the two in step: the
-// settings below are the app's defaults.
+// A rule-for-rule port of GestureRecognizer in
+// TrackpadCore/Sources/TrackpadCore/GestureRecognizer.swift, so the pad demo
+// answers each touch the way the iPhone app does. Keep the two in step: the
+// settings below are the iPhone app's defaults.
 //
 // Positions are pad points with y growing downward; times are seconds.
 // feed() returns a list of gestures:
@@ -9,7 +9,7 @@
 //   { kind: "scroll", dx, dy }   raw finger movement of the two-finger midpoint
 //   { kind: "click", button: "left" | "right", count }
 
-export const defaultSettings = Object.freeze({
+const SETTINGS = Object.freeze({
   tapSlop: 8,
   tapMaxDuration: 0.25,
   multiTapInterval: 0.5,
@@ -18,9 +18,9 @@ export const defaultSettings = Object.freeze({
 });
 
 export class GestureReader {
-  constructor(width, height, settings = {}) {
+  constructor(width, height) {
     this.bounds = { width, height };
-    this.settings = { ...defaultSettings, ...settings };
+    this.settings = SETTINGS;
     this.mode = "idle";
     this.touches = new Map();
     this.ignored = new Set();
