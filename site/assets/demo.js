@@ -76,7 +76,13 @@ export function startDemo(root) {
         scroller.scrollTop -= g.dy * (display.clientHeight / reader.bounds.height) * 2;
         say("Two-finger drag", "Scrolls");
       } else if (g.kind === "click" && g.button === "right") {
-        menu.style.transform = `translate(${pos.x + 6}px, ${pos.y + 6}px)`;
+        // Like macOS, the menu opens to the left or upward where it would
+        // pass the screen's edge, since the drawn display hides overflow.
+        const w = display.clientWidth, h = display.clientHeight;
+        const mw = menu.offsetWidth, mh = menu.offsetHeight;
+        const x = pos.x + 6 + mw > w ? pos.x - mw : pos.x + 6;
+        const y = pos.y + 6 + mh > h ? pos.y - mh : pos.y + 6;
+        menu.style.transform = `translate(${Math.max(x, 0)}px, ${Math.max(y, 0)}px)`;
         say("Two-finger tap", "Right click");
       } else if (g.kind === "click") {
         flash(g.count);
